@@ -1,0 +1,331 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\definecolor{modblue}{HTML}{257DE0}
+
+\begin{document}
+
+\title{Who Decides Matters: Moderator Prompts Confound Role-Prompt Comparisons in Multi-Agent LLM Claim Verification}
+
+\author{
+\IEEEauthorblockN{Chhavi Pareek}
+\IEEEauthorblockA{\textit{Dept of CSE}\\
+\textit{RV College of Engineering}\\
+Bangalore, India\\
+chhavipareek.cs23@rvce.edu.in}
+\and
+\IEEEauthorblockN{Hitarth Mehra}
+\IEEEauthorblockA{\textit{Dept of CSE}\\
+\textit{RV College of Engineering}\\
+Bangalore, India\\
+hitarthmehra.cs23@rvce.edu.in}
+\and
+\IEEEauthorblockN{Manonmani S}
+\IEEEauthorblockA{\textit{Dept of CSE}\\
+\textit{RV College of Engineering}\\
+Bangalore, India\\
+manonmanis@rvce.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Large language models are increasingly used in teams. Several copies of the same model are given different roles, and a moderator, itself a prompted model, reads their answers and makes the final decision. Studies of such teams usually ask which roles work best and treat the moderator as a neutral referee. This paper asks whether it really is neutral. We study a four-member panel that checks whether a claim is backed by its evidence, run with two open models and four kinds of role prompts. Because the members first answer without seeing one another, their recorded answers let us replace the moderator with another decision maker, such as a simple majority vote, without running the models again. We then re-run only the moderator, with parts of its prompt removed or reworded. The members usually hold the right answer between them, but the moderator often loses it, mostly by refusing to decide when the members agree. A simple vote does as well or better at lower cost, and the moderator, more than the roles, decides which role prompt looks best. A short three-sentence moderator closes most of the gap. We therefore recommend reporting a simple vote alongside every moderated result.
+\end{abstract}
+
+\begin{IEEEkeywords}
+prompt engineering, multi-agent systems, large language models, LLM-as-a-judge, aggregation, claim verification
+\end{IEEEkeywords}
+
+\section{Introduction}
+A common way to make a large language model (LLM) more reliable without training it is to ask several copies of it and combine their answers. Self-consistency samples several answers and takes a vote \cite{wang2023sc}; multi-agent debate lets the copies read and revise one another's answers \cite{du2024debate,liang2024mad}; and role-based panels give each copy a different role, such as a different expert, and pass their answers to a moderator that writes the final verdict. A panel of this kind therefore runs on two sets of prompts. The \emph{role prompts} decide what each member pays attention to. The \emph{moderator prompt} decides how disagreements are settled and when the panel should say that the evidence is not enough.
+
+Studies of such panels usually vary the role prompts and keep one moderator prompt fixed, as if it were a neutral referee \cite{zheng2024personas,hu2026personas,hiremath2026nyaya}. But the moderator is a prompted model too, and LLM judges are known to be sensitive to the order, wording and format of what they read \cite{zheng2023judge,wang2024fair,sclar2024format}. If the moderator favours some role prompts over others, a comparison of role prompts measures the pair, not the roles.
+
+This paper tests that possibility on a working system, the Pram\=a\d{n}a Panel, a four-member claim-verification panel from our earlier work \cite{hiremath2026nyaya}. Section~\ref{sec:panel} first describes how it works (Fig.~\ref{fig:arch}). Section~\ref{sec:method} then uses one property of its design: in the first round every member answers without seeing the others, so the logged answers can be combined by any other decision rule, such as a majority vote, exactly and with no new model calls. Finally, we re-run only the moderator on the same answers, changing one part of its prompt at a time. This workflow (Fig.~\ref{fig:study}) answers three research questions:
+\begin{itemize}
+\item \textbf{RQ1.} What does the moderator lose, compared with a simple vote? (Section~\ref{sec:rq1})
+\item \textbf{RQ2.} Does the moderator change which role prompt looks best? (Section~\ref{sec:rq2})
+\item \textbf{RQ3.} Which part of the moderator prompt is responsible? (Section~\ref{sec:rq3})
+\end{itemize}
+
+Our contributions are:
+\begin{itemize}
+\item \textbf{Log replay:} a validated way to score any decision rule or sub-panel exactly, at no cost, from logged blind first-round answers (Section~\ref{sec:replay}).
+\item \textbf{The moderator shapes the results:} a prompt-free vote matches or beats it in six of eight panels, and it widens or reverses the gap between role families by about 12 points (Sections~\ref{sec:rq1}, \ref{sec:rq2}).
+\item \textbf{A component ablation of the moderator prompt:} no single rule is to blame, a three-sentence moderator closes most of the gap, and plain wording of the decision options raises abstention (Section~\ref{sec:rq3}).
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=black!65, rounded corners=2pt, align=center, inner sep=3pt, fill=white},
+  mem/.style={box, text width=25mm, minimum height=6.2mm, fill=black!5},
+  arr/.style={-{Stealth[length=4pt]}, black!65, semithick},
+  note/.style={font=\scriptsize\itshape, text=black!60, align=center},
+]
+\node[box, text width=19mm, minimum height=14mm] (in) at (0,0) {\textbf{Input}\\[1pt] a claim and its evidence packet (snippets S1, S2,~\dots)};
+\foreach \i/\role/\y in {1/observation/9.6, 2/inference/3.2, 3/analogy/-3.2, 4/testimony/-9.6}
+  \node[mem] (m\i) at (38mm,\y mm) {\textbf{Member \i}: \textit{\role}};
+\node[draw=black!35, dashed, rounded corners=3pt, fit=(m1)(m4), inner sep=2.2mm] (members) {};
+\node[note, above=0.4mm of members] {role prompts (Table~\ref{tab:roles})};
+\node[note, below=0.4mm of members] (blind) {round 1: each answers alone (verdict, confidence, grounds)};
+\foreach \i in {1,...,4} \draw[arr] (in.east) -- (m\i.west);
+\node[box, text width=21mm, minimum height=14mm] (chk) at (73mm,0) {\textbf{Automatic checks}\\[1pt] (code) cited snippets exist; grounds of the member's own kind given};
+\foreach \i in {1,...,4} \draw[arr] (m\i.east) -- (chk.west);
+\node[box, text width=26mm, minimum height=14mm, fill=modblue!9, draw=modblue!80] (mod) at (103mm,0) {\textbf{Moderator prompt}\\[1pt] weigh grounds, name defects, write notes, then \textbf{decide} or \textbf{abstain}};
+\draw[arr] (chk) -- (mod);
+\node[box, text width=16mm, minimum height=14mm] (stop) at (130mm,0) {\textbf{Settled?}\\[1pt] members agree, nobody changed, or round 3};
+\draw[arr] (mod) -- (stop);
+\node[box, text width=17mm, minimum height=14mm, fill=black!5] (out) at (153mm,0) {\textbf{Final answer}\\[1pt] a verdict, or abstain (= insufficient)};
+\draw[arr] (stop) -- node[above, note] {yes} (out);
+\draw[arr] (stop.south) -- ++(0,-14.5mm) -| node[pos=0.25, below, note] {no: next round; members see one another's positions and the moderator's notes} (blind.south);
+\end{tikzpicture}
+\caption{How the Pram\=a\d{n}a Panel answers one claim. Four role-prompted members answer independently, code checks their citations, and a moderator prompt either decides a verdict or abstains. If the panel is not settled, the members answer again with the moderator's notes, for at most three rounds. The roles shown are the evidence-type roles; Table~\ref{tab:roles} lists the other families.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Related Work}
+\textbf{Multi-agent prompting.} Multi-agent debate improves factuality on several benchmarks \cite{du2024debate}, and divergent personas help where single models lock into early answers \cite{liang2024mad}. Later evaluations are more sceptical: debate protocols seldom beat well-tuned self-consistency \cite{smit2024mad}, sampling more agents and voting is itself a strong baseline \cite{li2024moreagents}, and voting explains most of the gains attributed to debate \cite{choi2025debatevote}. Kaesberg et~al.\ \cite{kaesberg2025voting} compare seven decision protocols and find that voting suits reasoning tasks and consensus suits knowledge tasks. These studies vary the protocol; we keep it and vary the prompt of the agent that decides.
+
+\textbf{LLM moderators and judges.} LLM-as-a-judge agrees well with human preferences but has position and verbosity biases \cite{zheng2023judge,wang2024fair}. In multi-agent pipelines, a flat LLM judge often fails to beat majority voting \cite{yang2026auditor}, whereas judge-based selection can beat synthesis on open-ended generation \cite{maryanskyy2026selection}. A single round of debate can also erase the dissent that verification needs \cite{shu2026unanimity}. We compare a structured moderator prompt with prompt-free rules on the same member answers, and ablate its parts on fixed transcripts.
+
+\textbf{Role prompts and prompt sensitivity.} Personas in system prompts do not improve factual accuracy on average \cite{zheng2024personas}, and expert personas can lower it \cite{hu2026personas}. Small formatting changes alone can move accuracy by tens of points \cite{sclar2024format}, which argues for evaluating prompts in families rather than one at a time \cite{mizrahi2024multiprompt}. We apply this idea to the moderator prompt, which such evaluations usually hold fixed.
+
+\section{The Pram\=a\d{n}a Panel}
+\label{sec:panel}
+This section describes the system we study, exactly as it was designed, frozen and run in \cite{hiremath2026nyaya}.
+
+\subsection{How a claim flows through the panel}
+\label{sec:flow}
+Fig.~\ref{fig:arch} shows the five steps.
+
+\emph{1) Input.} A claim and an evidence packet of short numbered snippets (S1, S2, \dots), each tagged with its source type.
+
+\emph{2) Members.} Four members, each with its own role prompt, read the same input and return a verdict (SUPPORT, REFUTE, MIXED, or SILENT when the role gives it nothing to go on), a confidence, and their grounds with snippet IDs, as schema-constrained JSON. In round 1 they answer in parallel and cannot see one another.
+
+\emph{3) Automatic checks.} Code, not a model, flags cited snippets that are not in the packet, verdicts given without grounds of the member's own kind, and replies that could not be parsed.
+
+\emph{4) Moderator.} A prompted model reads all positions and flags, names each disagreement with a defect type, writes a short note to each member whose position has a defect, and either \emph{decides} a verdict or \emph{abstains}, which is scored as \emph{insufficient}.
+
+\emph{5) Stopping.} The panel stops when the non-silent members agree, when no member changed its verdict, or after three rounds; otherwise the members answer again, seeing one another's positions and the moderator's notes. The final answer is the moderator's last decision.
+
+\subsection{The role prompts}
+\label{sec:roles}
+The panel was run with four families of role prompts (Table~\ref{tab:roles}). The families differ only in the member prompts: the moderator prompt, the turn template and every setting are shared, and every member may answer SILENT. A difference in accuracy between families is therefore read as a difference between role prompts. RQ2 tests whether that reading holds.
+
+\begin{table}[t]
+\caption{The four role-prompt families. All four share one moderator prompt.}
+\label{tab:roles}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright}p{2.0cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\toprule
+Family & What the four members are told \\
+\midrule
+Evidence-type roles & Each relies on one kind of grounds only: observation in the packet, inference, analogy, or testimony from a reliable source (the four \emph{pram\=a\d{n}as} of Ny\=aya epistemology). \\
+Expert personas & Answer as a physician, an agricultural scientist, a hydrologist and a research methodologist. \\
+Experts, told not to conform & The same experts, plus one sentence: do not change a verdict merely because colleagues disagree. \\
+No roles & Four identical members with a neutral brief. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The moderator prompt}
+\label{sec:modprompt}
+The moderator prompt (about 460 words) has four parts. Section~\ref{sec:ablation-method} changes them one at a time.
+\begin{enumerate}
+\item \emph{Weighing rules.} Four rules. The first reads ``Judge grounds, not confidence numbers or the count of votes.'' The others say that silence is not a vote, that agreement on independent grounds counts for more, and that the automatic checks are established defects.
+\item \emph{Defect list.} Four defect types from Ny\=aya logic for labelling a disagreement: sublated, counterbalanced, unestablished and inconclusive (\emph{b\=adhita}, \emph{satpratipak\d{s}a}, \emph{asiddha}, \emph{savyabhic\=ara}).
+\item \emph{Notes to members.} One short note per defective position, naming what to re-examine, never which verdict to reach.
+\item \emph{Decision.} Two options named by Ny\=aya terms with short definitions: \emph{nir\d{n}aya} (ascertainment: give a verdict) and \emph{sa\d{m}\'saya} (doubt: abstain).
+\end{enumerate}
+The prompt was written for the evidence-type panel and tuned on Qwen development claims.
+
+\subsection{Data, models and logged runs}
+\label{sec:data}
+The panel was run on the first 100 test claims of SciFact \cite{wadden2020scifact} and of a class-balanced sample of AVeriTeC \cite{schlichtkrull2023averitec}, and on 60 claims from Indian traditional knowledge (IKS) with adjudicated human labels \cite{hiremath2026nyaya}: 260 claims per model, with four gold labels (supported, contradicted, mixed, insufficient). Test claims 101--170 of SciFact and AVeriTeC, run with Qwen only, serve as a held-out replication. The models are Qwen2.5-14B-Instruct \cite{qwen2024} and Llama-3.1-8B-Instruct \cite{grattafiori2024llama}, 4-bit, served by Ollama with an 8,192-token window at temperature 0.7. All prompts were frozen by hash before any test run. In all, the logs hold 2,640 panel runs (17,005 model calls), and compute-matched self-consistency \cite{wang2023sc} on the same claims. On IKS, always answering \emph{supported} scores 68.3\%, so we draw no conclusion from IKS alone.
+
+\section{Studying the Moderator}
+\label{sec:method}
+Fig.~\ref{fig:study} shows how we use the logged runs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=black!65, rounded corners=2pt, align=center, inner sep=2.6pt, fill=white},
+  stepbox/.style={box, text width=25mm, minimum height=11.5mm},
+  rq/.style={box, text width=25mm, minimum height=9mm, fill=black!5},
+  arr/.style={-{Stealth[length=3.6pt]}, black!65, semithick},
+]
+\node[box, text width=78mm] (logs) at (0,0) {\textbf{Logged panel runs} (\ref{sec:data}): 2 models $\times$ 4 role families $\times$ 260 claims};
+\node[box, text width=78mm] (r1) at (0,-8.5mm) {\textbf{Round-1 answers}, given blind: any decision rule or sub-panel can be replayed exactly (Section~\ref{sec:replay})};
+\draw[arr] (logs) -- (r1);
+\node[stepbox] (a) at (-27.5mm,-22mm) {\textbf{Replay rules}\\ moderator, vote, ceiling\\ \textit{\color{black!60}no model calls}};
+\node[stepbox] (b) at (0,-22mm) {\textbf{Compare roles}\\ families, under each rule\\ \textit{\color{black!60}no model calls}};
+\node[stepbox, fill=modblue!9, draw=modblue!80] (c) at (27.5mm,-22mm) {\textbf{Re-run moderator}\\ six prompt variants\\ \textit{\color{black!60}6,877 calls}};
+\foreach \n in {a,b,c} \draw[arr] (r1.south -| \n) -- (\n);
+\node[rq] (qa) at (-27.5mm,-36mm) {\textbf{RQ1} (\ref{sec:rq1})\\ What does the moderator lose?};
+\node[rq] (qb) at (0,-36mm) {\textbf{RQ2} (\ref{sec:rq2})\\ Does it change which roles look best?};
+\node[rq] (qc) at (27.5mm,-36mm) {\textbf{RQ3} (\ref{sec:rq3})\\ Which part of its prompt matters?};
+\foreach \n/\q in {a/qa,b/qb,c/qc} \draw[arr] (\n) -- (\q);
+\end{tikzpicture}
+\caption{The study workflow. RQ1 and RQ2 reuse the logged answers at no cost; only RQ3 calls a model again, and then only the moderator.}
+\label{fig:study}
+\end{figure}
+
+\subsection{Replaying the logs}
+\label{sec:replay}
+In round 1 every member answers without seeing any other member, so its round-1 answer does not depend on who else sits on the panel. The round-1 answers of a four-member run therefore contain the round-1 answers of every smaller panel, and any decision rule that reads round-1 answers can be evaluated exactly from the log. We checked this against four real runs that removed one evidence-type member and re-ran the panel (Qwen, 400 claims each). The replayed answers were identical to the real ones on 400 of 400 claims in all four runs, and the replayed vote reproduced each run's accuracy exactly.
+
+\subsection{Decision rules compared}
+\label{sec:rules}
+We score three rules on the same round-1 answers. The \emph{moderator} is the logged LLM decision. The \emph{vote} takes the most frequent verdict among non-silent members and abstains on a tie or when all are silent; it needs no prompt and no extra call. The \emph{ceiling} counts a claim as solvable when at least one member's verdict, with SILENT read as \emph{insufficient}, equals the gold label: it is what a perfect decision maker could reach with these members. To see which members carry a panel, we also compute each member's exact Shapley value \cite{shapley1953value} under the vote, from all $2^4$ sub-panels.
+
+\subsection{Re-running the moderator with prompt variants}
+\label{sec:ablation-method}
+To find which part of the moderator prompt matters, we re-run only the moderator on the logged round-1 transcripts, with the members' answers, the packet and the automatic checks unchanged. We first rebuilt the original round-1 moderator prompts from the logs and checked them against the original run's request cache: all 180 rebuilt prompts tested matched a logged request and returned the logged decision. Each variant then changes one part of the frozen prompt (Section~\ref{sec:modprompt}) by exact text edits:
+\begin{itemize}
+\item \textsc{full}: the frozen prompt, sampled afresh (the reference);
+\item \textsc{no-vote-rule}: without weighing rule 1, ``Judge grounds, not \dots\ the count of votes'';
+\item \textsc{tally}: the frozen prompt, with a count of the members' verdicts added to the input;
+\item \textsc{no-taxonomy}: without the defect list (part 2);
+\item \textsc{plain}: parts 2 and 4 with the Sanskrit terms replaced by plain English (decide, abstain; overridden, counterbalanced, unsupported, inconclusive);
+\item \textsc{minimal}: all four parts replaced by three sentences (about 70 words) that ask for a rationale, one of the four labels, and a confidence.
+\end{itemize}
+When a variant renames or removes labels, its output schema changes to match. Each model re-judges its own evidence-type and role-free panels (260 claims each; 6,240 calls) at the study's settings, one sample per claim and variant. As a control for the model that reads the prompt, Qwen also judged Llama's transcripts with \textsc{full} (520 calls), and Llama judged the first part of Qwen's (117 calls). Every reply parsed.
+
+\emph{Statistics.} Paired differences on the same claims are tested with exact McNemar tests \cite{mcnemar1947}, Holm-corrected \cite{holm1979} within each family of comparisons, with 95\% bootstrap confidence intervals (10,000 resamples of claims).
+
+\section{Results}
+\subsection{RQ1: What does the moderator lose?}
+\label{sec:rq1}
+Fig.~\ref{fig:gap} compares the three rules for every panel. Members held the right answer on 80--90\% of claims, but the moderated panels reached 62--77\% with Qwen and 45--64\% with Llama. The vote over the same round-1 answers matched or beat the moderator in six of eight panels (Table~\ref{tab:paired}). Two differences survive Holm correction across the eight tests: Qwen without roles ($+10.0$ points, $p_\text{Holm}<0.001$) and Llama with evidence-type roles ($+13.5$, $p_\text{Holm}=0.009$); Qwen experts are borderline ($+5.4$, $p_\text{Holm}=0.056$). The only panel in which the moderator led was the one its prompt was tuned on, evidence-type roles with Qwen (76.9\% against 75.0\%, n.s.). The vote also costs less: four calls per claim, against 5.5--5.7 (Qwen) and 7.2--8.2 (Llama) for the moderated panels.
+
+The two rules fail on different claims. When the moderator was right and the vote wrong, the gold label was usually \emph{insufficient} (21 of 26 claims for Qwen's evidence-type panel): the moderator's strength is principled abstention. When the vote was right and the moderator wrong, the moderator had usually abstained (16 of 21); for Llama's evidence-type panel it abstained on 53 of 74 such claims, 50 of them with at least two members answering and all agreeing. Overall the moderator abstained on 34--44\% of claims with Qwen and 36--49\% with Llama, against 12--30\% for the vote.
+
+Later rounds do not explain the gap. The round-1 moderator decision was already the final one on 93--97\% of Qwen claims and 75--84\% of Llama claims, and its accuracy was within 2.7 points of the final verdict in every panel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_gap.pdf}
+\caption{RQ1. Accuracy of the LLM moderator and of a prompt-free round-1 vote over the same member answers, with the ceiling (at least one member right). 260 claims per model. The dotted line is compute-matched self-consistency.}
+\label{fig:gap}
+\end{figure}
+
+\begin{table}[t]
+\caption{Round-1 vote minus LLM moderator, in accuracy points (260 claims; Holm over the eight tests). ``Vote only'' and ``Mod.\ only'' count the claims that only that rule got right.}
+\label{tab:paired}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Role family & Diff. & Vote only & Mod.\ only & $p_\text{Holm}$ \\
+\midrule
+\multirow{4}{*}{Qwen} & Evidence-type & $-1.9$ & 21 & 26 & 1.00 \\
+ & Experts & $+5.4$ & 20 & 6 & 0.056 \\
+ & Experts, no conform & $+4.2$ & 23 & 12 & 0.45 \\
+ & No roles & $+10.0$ & 33 & 7 & $<$0.001 \\
+\midrule
+\multirow{4}{*}{Llama} & Evidence-type & $+13.5$ & 74 & 39 & 0.009 \\
+ & Experts & $+1.5$ & 42 & 38 & 1.00 \\
+ & Experts, no conform & $-0.8$ & 43 & 45 & 1.00 \\
+ & No roles & $+0.8$ & 47 & 45 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: Does the moderator change which roles look best?}
+\label{sec:rq2}
+Under the moderator, the four role families spread over 15.0 points with Qwen and 18.8 with Llama. Under the vote over the very same answers, they spread over only 4.2 and 9.2 points. The largest pair shows the effect directly. With Qwen, evidence-type roles beat role-free members by 15.0 points under the moderator (95\% CI 9.2 to 20.8) but by only 3.1 under the vote (CI $-2.7$ to 8.8); the moderator added 11.9 points to the gap (CI 5.8 to 18.1). On the held-out claims 101--170 the pattern repeated: 12.1 against 0.7 points, a difference of 11.4 (CI 1.4 to 21.4). With Llama the moderator pushed the other way: evidence-type roles trailed role-free members by 18.8 points under the moderator and by 6.2 under the vote, a difference of $-12.7$ (CI $-21.9$ to $-3.5$).
+
+So the same moderator prompt widened the role-family gap by about 12 points in both models: in favour of evidence-type roles with the model it was tuned on, and against them with the other. A study that reported only moderated accuracy would conclude that evidence-type roles are much better than no roles with Qwen and much worse with Llama. The vote shows that most of either difference belongs to the moderator.
+
+The real ablation runs agree. With Qwen, removing any one evidence-type member while keeping the moderator gave 68.1--76.2\%, below the vote over the same three answers (72.3--77.3\%) in all four cases, whereas with all four members the moderator led. The moderator prompt helped only in the configuration it was tuned on.
+
+\subsection{RQ3: Which part of the moderator prompt matters?}
+\label{sec:rq3}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:variants} compare the six moderator prompts on the same transcripts.
+
+\emph{No single rule carries the cost.} Removing the vote rule or adding a tally moved accuracy by $+0.8$ to $+7.7$ points, and removing the defect list by $-2.3$ to $+2.7$; none of these twelve differences survived Holm correction.
+
+\emph{Replacing the whole prompt does.} The three-sentence \textsc{minimal} moderator gained 25.8 points over \textsc{full} on Llama's evidence-type panel ($p_\text{Holm}<10^{-7}$), 10.0 on Llama's role-free panel ($p_\text{Holm}=0.052$), 8.1 on Qwen's role-free panel ($p_\text{Holm}=0.001$), and 4.2 (n.s.) on the panel the prompt was tuned on. In all four panels it came within 1.2 points of the vote or beat it. It did so by abstaining less: on 7--29\% of claims against 38--60\% for \textsc{full}, and on 1--3\% of the claims where the members agreed, against 8--50\%. The price was principled abstention: \textsc{minimal} abstained on only 23--29\% of Llama's gold-\emph{insufficient} claims, against 73\% for \textsc{full} (Qwen: 61--84\% against 81--89\%), although its abstentions were right more often (precision 0.68--0.86 against 0.29--0.51).
+
+\emph{Wording matters.} \textsc{plain}, which keeps every instruction but names the decisions and defects in plain English, raised abstention in all four panels, by 9 to 17 points, and cost Qwen 13.8 points on the role-free panel ($p_\text{Holm}<10^{-5}$) and 5.4 on the evidence-type panel ($p_\text{Holm}=0.12$). Naming the abstain option plainly appears to invite it.
+
+\emph{The minimal moderator removes most of Llama's role-family gap.} Evidence-type roles trailed role-free members by 17.7 points under \textsc{full} (CI 10.4 to 24.6) but by only 1.9 under \textsc{minimal} (CI $-3.5$ to 6.9): the gap shrank by 15.8 points (CI 7.3 to 24.2). With Qwen it fell from 10.0 to 6.2 points, a change within noise (CI $-1.9$ to 10.0), while \textsc{plain} widened it to 18.5.
+
+\emph{The model reading the prompt matters as much as the prompt.} With the same \textsc{full} prompt on Llama's transcripts, Qwen scored 62.7\% (evidence-type) and 64.6\% (role-free), against 38.1\% and 55.8\% for Llama's own moderator and 58.5\% and 64.6\% for the vote. On the first 58--59 claims of Qwen's transcripts, Llama's moderator scored about 17 points below the vote. Fresh \textsc{full} samples reproduced the logged Qwen decisions closely (88--89\% agreement, $\kappa=0.82$--$0.83$) but Llama's poorly (55--65\%, $\kappa=0.21$--$0.44$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_variants.pdf}
+\caption{RQ3. Accuracy of the six moderator prompts on the same round-1 transcripts (260 claims per panel), against the prompt-free round-1 vote over those transcripts (orange line).}
+\label{fig:variants}
+\end{figure}
+
+\input{tables/ablation}
+
+\subsection{Which members carry a panel}
+\label{sec:members}
+Log replay also shows how much each member contributes. Under the vote, Shapley values put the evidence-type members on unequal footing: with Qwen, the inference and observation members contributed $+0.164$ and $+0.156$ to the panel's 0.750, testimony $+0.129$, and analogy only $+0.062$; consistently, the real run without the analogy member lost almost nothing (76.2\% against 76.9\%). With Llama, the observation member carried the panel ($+0.194$ of 0.585) and the other three added 0.04--0.07 each. Expert personas and role-free members contributed more evenly (0.07--0.14), and all of this came from the logs alone.
+
+\section{Discussion}
+In these panels the moderator prompt was the least studied prompt and the most consequential. It helped only with the role family and model it was tuned with; elsewhere it cost accuracy, mostly by abstaining when the members agreed, and the ablation places this cost in the decision prompt as a whole, and in the model reading it, rather than in any one rule. This is not an argument against moderators: on gold-\emph{insufficient} claims the moderator abstained more often than the vote and was right to, and a reasoned abstention is often worth more to a user than a forced verdict. It is an argument against reporting role-prompt effects through a single moderator.
+
+For prompt engineers who build panels, four practices follow:
+\begin{enumerate}
+\item Report a prompt-free vote over the same first-round answers beside every moderated result; it costs no extra calls and exposes interactions like the one in Section~\ref{sec:rq2}.
+\item Keep the members' first round blind and log it, so that every decision rule and sub-panel stays auditable.
+\item Evaluate the moderator prompt across role families and models, as one would any other prompt \cite{mizrahi2024multiprompt}; ours helped only where it was tuned.
+\item Start from a short moderator and test the wording of its decision options.
+\end{enumerate}
+
+\section{Limitations}
+We study one panel design with two modest open models, 4-bit quantised, and the moderator prompt was tuned on one of them; a moderator tuned on every family may confound less. The samples are 260 claims per model plus 140 held-out claims for Qwen, so differences under about five points are not resolved. The ablation re-judges round-1 transcripts only, with one sample per claim and variant, and Llama's moderator agreed with its own logged decisions on only 55--65\% of claims, so differences of a few points for Llama are within sampling noise. \textsc{plain} renames the decisions and the defects together, so the two are not separated. A larger moderator, the expert panels and the held-out claims were not re-judged, the Llama-on-Qwen control covers 117 of 520 calls, and several analyses were chosen after the original runs. The public benchmarks may appear in the models' training data.
+
+\section{Conclusion}
+In a multi-agent prompting system, the prompt that decides can matter more than the prompts that argue. Replaying the logged first-round answers of a working claim-verification panel showed that a prompt-free vote matched or beat the LLM moderator in most panels, and that the moderator, not the role prompts, produced most of the measured differences between role families. Re-running only the moderator showed that no single rule was to blame: a three-sentence moderator did as well as the vote, and the wording of the abstain option changed how often it was used. Comparisons of role prompts should be reported under more than one decision rule.
+
+\section*{Acknowledgment}
+We express our sincere gratitude to Dr.~K.~N.~Subramanya, Principal, RV College of Engineering (RVCE), Bengaluru, for his valuable support and guidance during this study. Claude (Anthropic) was used for coding and drafting assistance; the authors reviewed all content and take full responsibility for it.
+
+\begin{thebibliography}{00}
+\bibitem{wang2023sc} X. Wang, J. Wei, D. Schuurmans, Q. Le, E. Chi, S. Narang, A. Chowdhery, and D. Zhou, ``Self-consistency improves chain of thought reasoning in language models,'' in \textit{Proc. 11th Int. Conf. Learning Representations (ICLR)}, 2023.
+\bibitem{du2024debate} Y. Du, S. Li, A. Torralba, J. B. Tenenbaum, and I. Mordatch, ``Improving factuality and reasoning in language models through multiagent debate,'' in \textit{Proc. 41st Int. Conf. Machine Learning (ICML)}, PMLR vol. 235, 2024, pp. 11733--11763.
+\bibitem{liang2024mad} T. Liang, Z. He, W. Jiao, X. Wang, Y. Wang, R. Wang, Y. Yang, S. Shi, and Z. Tu, ``Encouraging divergent thinking in large language models through multi-agent debate,'' in \textit{Proc. 2024 Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2024, pp. 17889--17904.
+\bibitem{zheng2024personas} M. Zheng, J. Pei, L. Logeswaran, M. Lee, and D. Jurgens, ``When `a helpful assistant' is not really helpful: Personas in system prompts do not improve performances of large language models,'' in \textit{Findings of the Association for Computational Linguistics: EMNLP 2024}, 2024, pp. 15126--15154.
+\bibitem{hu2026personas} Z. Hu, M. Rostami, and J. Thomason, ``Expert personas improve LLM alignment but damage accuracy: Bootstrapping intent-based persona routing with PRISM,'' arXiv:2603.18507, 2026.
+\bibitem{hiremath2026nyaya} L. Hiremath, C. Pareek, H. Mehra, and C. M. Patil, ``Ny\=aya pram\=a\d{n}a theory as a framework for epistemic role assignment in multi-agent large language model systems,'' submitted to Int. Conf. IKSASDG 2026, Bengaluru, India, 2026.
+\bibitem{zheng2023judge} L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang, Z. Wu, Y. Zhuang, Z. Lin, Z. Li, D. Li, E. P. Xing, H. Zhang, J. E. Gonzalez, and I. Stoica, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' in \textit{Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)}, 2023.
+\bibitem{wang2024fair} P. Wang, L. Li, L. Chen, Z. Cai, D. Zhu, B. Lin, Y. Cao, L. Kong, Q. Liu, T. Liu, and Z. Sui, ``Large language models are not fair evaluators,'' in \textit{Proc. 62nd Annu. Meeting of the Association for Computational Linguistics (ACL)}, 2024, pp. 9440--9450.
+\bibitem{sclar2024format} M. Sclar, Y. Choi, Y. Tsvetkov, and A. Suhr, ``Quantifying language models' sensitivity to spurious features in prompt design or: How I learned to start worrying about prompt formatting,'' in \textit{Proc. 12th Int. Conf. Learning Representations (ICLR)}, 2024.
+\bibitem{smit2024mad} A. P. Smit, N. Grinsztajn, P. Duckworth, T. D. Barrett, and A. Pretorius, ``Should we be going MAD? A look at multi-agent debate strategies for LLMs,'' in \textit{Proc. 41st Int. Conf. Machine Learning (ICML)}, PMLR vol. 235, 2024, pp. 45883--45905.
+\bibitem{li2024moreagents} J. Li, Q. Zhang, Y. Yu, Q. Fu, and D. Ye, ``More agents is all you need,'' \textit{Transactions on Machine Learning Research}, 2024.
+\bibitem{choi2025debatevote} H. K. Choi, X. Zhu, and S. Li, ``Debate or vote: Which yields better decisions in multi-agent large language models?'' in \textit{Advances in Neural Information Processing Systems 38}, 2025, arXiv:2508.17536.
+\bibitem{kaesberg2025voting} L. B. Kaesberg, J. Becker, J. P. Wahle, T. Ruas, and B. Gipp, ``Voting or consensus? Decision-making in multi-agent debate,'' in \textit{Findings of the Association for Computational Linguistics: ACL 2025}, 2025, doi: 10.18653/v1/2025.findings-acl.606.
+\bibitem{yang2026auditor} W. Yang, S. Li, H. Ping, P. Zhang, P. Bogdan, and J. Thomason, ``Auditing multi-agent LLM reasoning trees outperforms majority vote and LLM-as-judge,'' arXiv:2602.09341, 2026.
+\bibitem{maryanskyy2026selection} A. Maryanskyy, D. Budnikov, and A. T. Kaliyev, ``When agents disagree: The selection bottleneck in multi-agent LLM pipelines,'' \textit{Applied Sciences}, vol. 16, no. 10, p. 4914, 2026, doi: 10.3390/app16104914.
+\bibitem{shu2026unanimity} Y. Shu, ``Unanimity without persuasion: A single round of debate erases the disagreement that verification needs,'' arXiv:2609.26145, 2026.
+\bibitem{mizrahi2024multiprompt} M. Mizrahi, G. Kaplan, D. Malkin, R. Dror, D. Shahaf, and G. Stanovsky, ``State of what art? A call for multi-prompt LLM evaluation,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 12, pp. 933--949, 2024.
+\bibitem{wadden2020scifact} D. Wadden, S. Lin, K. Lo, L. L. Wang, M. van Zuylen, A. Cohan, and H. Hajishirzi, ``Fact or fiction: Verifying scientific claims,'' in \textit{Proc. 2020 Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2020, pp. 7534--7550.
+\bibitem{schlichtkrull2023averitec} M. Schlichtkrull, Z. Guo, and A. Vlachos, ``AVeriTeC: A dataset for real-world claim verification with evidence from the web,'' in \textit{Advances in Neural Information Processing Systems 36}, 2023, pp. 65128--65167.
+\bibitem{qwen2024} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{grattafiori2024llama} A. Grattafiori \textit{et al.}, ``The Llama 3 herd of models,'' arXiv:2407.21783, 2024.
+\bibitem{shapley1953value} L. S. Shapley, ``A value for n-person games,'' in \textit{Contributions to the Theory of Games II}, H. W. Kuhn and A. W. Tucker, Eds. Princeton, NJ, USA: Princeton Univ. Press, 1953, pp. 307--317.
+\bibitem{mcnemar1947} Q. McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \textit{Psychometrika}, vol. 12, no. 2, pp. 153--157, 1947.
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scandinavian Journal of Statistics}, vol. 6, no. 2, pp. 65--70, 1979.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,64 @@
+
+=== moderator llama on llama members, generic panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.646; logged round-1 moderator 0.615; logged final panel 0.638; gold insufficient 62; claims where >=2 members answered and all agreed 134
+  full    acc 0.558; vs vote  -8.8 (p=0.017); abstain 0.477 prec 0.36 recall 0.73; abstains on agreed claims 34/134; unparsed 0
+  novote  acc 0.635 vs full  +7.7 (gains 48, losses 28, p=0.029, Holm 0.11); vs vote  -1.2 (p=0.82); abstain 0.400 prec 0.44 recall 0.74; abstains on agreed claims 30/134; unparsed 0
+  tally   acc 0.631 vs full  +7.3 (gains 44, losses 25, p=0.029, Holm 0.11); vs vote  -1.5 (p=0.73); abstain 0.427 prec 0.44 recall 0.79; abstains on agreed claims 29/134; unparsed 0
+  notax   acc 0.535 vs full  -2.3 (gains 29, losses 35, p=0.53, Holm 0.71); vs vote -11.2 (p=0.0042); abstain 0.577 prec 0.35 recall 0.85; abstains on agreed claims 45/134; unparsed 0
+  plain   acc 0.523 vs full  -3.5 (gains 33, losses 42, p=0.36, Holm 0.71); vs vote -12.3 (p=0.0024); abstain 0.612 prec 0.35 recall 0.89; abstains on agreed claims 53/134; unparsed 0
+  min     acc 0.658 vs full +10.0 (gains 61, losses 35, p=0.01, Holm 0.052); vs vote  +1.2 (p=0.74); abstain 0.081 prec 0.86 recall 0.29; abstains on agreed claims 1/134; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.650, kappa 0.44
+  defects named by FULL: {'none': 358, 'satpratipaksa': 207, 'savyabhicara': 66, 'asiddha': 40, 'badhita': 35}
+
+=== moderator llama on llama members, pramana panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.585; logged round-1 moderator 0.442; logged final panel 0.450; gold insufficient 62; claims where >=2 members answered and all agreed 149
+  full    acc 0.381; vs vote -20.4 (p=1.9e-06); abstain 0.596 prec 0.29 recall 0.73; abstains on agreed claims 74/149; unparsed 0
+  novote  acc 0.427 vs full  +4.6 (gains 49, losses 37, p=0.24, Holm 0.8); vs vote -15.8 (p=0.00019); abstain 0.500 prec 0.30 recall 0.63; abstains on agreed claims 56/149; unparsed 0
+  tally   acc 0.427 vs full  +4.6 (gains 43, losses 31, p=0.2, Holm 0.8); vs vote -15.8 (p=0.00019); abstain 0.569 prec 0.31 recall 0.74; abstains on agreed claims 71/149; unparsed 0
+  notax   acc 0.400 vs full  +1.9 (gains 41, losses 36, p=0.65, Holm 1); vs vote -18.5 (p=3.1e-05); abstain 0.700 prec 0.30 recall 0.87; abstains on agreed claims 79/149; unparsed 0
+  plain   acc 0.377 vs full  -0.4 (gains 37, losses 38, p=1, Holm 1); vs vote -20.8 (p=1.1e-05); abstain 0.762 prec 0.29 recall 0.94; abstains on agreed claims 94/149; unparsed 0
+  min     acc 0.638 vs full +25.8 (gains 104, losses 37, p=1.5e-08, Holm 7.3e-08); vs vote  +5.4 (p=0.038); abstain 0.069 prec 0.78 recall 0.23; abstains on agreed claims 5/149; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.546, kappa 0.21
+  defects named by FULL: {'none': 238, 'satpratipaksa': 166, 'savyabhicara': 72, 'asiddha': 39, 'badhita': 18}
+
+=== moderator qwen on qwen members, generic panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.719; logged round-1 moderator 0.623; logged final panel 0.619; gold insufficient 62; claims where >=2 members answered and all agreed 143
+  full    acc 0.627; vs vote  -9.2 (p=7e-05); abstain 0.488 prec 0.43 recall 0.89; abstains on agreed claims 23/143; unparsed 0
+  novote  acc 0.650 vs full  +2.3 (gains 13, losses 7, p=0.26, Holm 0.57); vs vote  -6.9 (p=0.0029); abstain 0.435 prec 0.47 recall 0.85; abstains on agreed claims 17/143; unparsed 0
+  tally   acc 0.635 vs full  +0.8 (gains 16, losses 14, p=0.86, Holm 0.86); vs vote  -8.5 (p=0.0002); abstain 0.465 prec 0.45 recall 0.87; abstains on agreed claims 18/143; unparsed 0
+  notax   acc 0.654 vs full  +2.7 (gains 14, losses 7, p=0.19, Holm 0.57); vs vote  -6.5 (p=0.0095); abstain 0.477 prec 0.45 recall 0.90; abstains on agreed claims 25/143; unparsed 0
+  plain   acc 0.488 vs full -13.8 (gains 7, losses 43, p=2.1e-07, Holm 1e-06); vs vote -23.1 (p=2.1e-13); abstain 0.662 prec 0.34 recall 0.94; abstains on agreed claims 62/143; unparsed 0
+  min     acc 0.708 vs full  +8.1 (gains 27, losses 6, p=0.00032, Holm 0.0013); vs vote  -1.2 (p=0.61); abstain 0.292 prec 0.68 recall 0.84; abstains on agreed claims 2/143; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.888, kappa 0.83
+  defects named by FULL: {'none': 61, 'asiddha': 43, 'savyabhicara': 21, 'satpratipaksa': 14}
+
+=== moderator qwen on qwen members, pramana panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.750; logged round-1 moderator 0.762; logged final panel 0.769; gold insufficient 62; claims where >=2 members answered and all agreed 148
+  full    acc 0.727; vs vote  -2.3 (p=0.49); abstain 0.377 prec 0.51 recall 0.81; abstains on agreed claims 12/148; unparsed 0
+  novote  acc 0.762 vs full  +3.5 (gains 19, losses 10, p=0.14, Holm 0.51); vs vote  +1.2 (p=0.77); abstain 0.373 prec 0.55 recall 0.85; abstains on agreed claims 7/148; unparsed 0
+  tally   acc 0.742 vs full  +1.5 (gains 14, losses 10, p=0.54, Holm 0.97); vs vote  -0.8 (p=0.88); abstain 0.385 prec 0.53 recall 0.85; abstains on agreed claims 9/148; unparsed 0
+  notax   acc 0.746 vs full  +1.9 (gains 19, losses 14, p=0.49, Holm 0.97); vs vote  -0.4 (p=1); abstain 0.388 prec 0.53 recall 0.87; abstains on agreed claims 12/148; unparsed 0
+  plain   acc 0.673 vs full  -5.4 (gains 10, losses 24, p=0.024, Holm 0.12); vs vote  -7.7 (p=0.013); abstain 0.465 prec 0.45 recall 0.87; abstains on agreed claims 20/148; unparsed 0
+  min     acc 0.769 vs full  +4.2 (gains 27, losses 16, p=0.13, Holm 0.51); vs vote  +1.9 (p=0.49); abstain 0.185 prec 0.79 recall 0.61; abstains on agreed claims 1/148; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.881, kappa 0.82
+  defects named by FULL: {'none': 65, 'satpratipaksa': 51, 'savyabhicara': 28, 'asiddha': 24, 'badhita': 1}
+
+=== moderator llama on qwen members, generic panel, first100: 58 claims with all of ['full'] ===
+  reference: round-1 vote 0.707; logged round-1 moderator 0.655; logged final panel 0.655; gold insufficient 12; claims where >=2 members answered and all agreed 36
+  full    acc 0.534; vs vote -17.2 (p=0.013); abstain 0.500 prec 0.31 recall 0.75; abstains on agreed claims 9/36; unparsed 0
+  defects named by FULL: {'none': 90, 'satpratipaksa': 31, 'savyabhicara': 9, 'asiddha': 6, 'badhita': 5}
+
+=== moderator llama on qwen members, pramana panel, first100: 59 claims with all of ['full'] ===
+  reference: round-1 vote 0.763; logged round-1 moderator 0.729; logged final panel 0.763; gold insufficient 13; claims where >=2 members answered and all agreed 36
+  full    acc 0.593; vs vote -16.9 (p=0.052); abstain 0.492 prec 0.38 recall 0.85; abstains on agreed claims 13/36; unparsed 0
+  defects named by FULL: {'none': 54, 'satpratipaksa': 30, 'savyabhicara': 20, 'asiddha': 6, 'badhita': 5}
+
+=== moderator qwen on llama members, generic panel, first100: 260 claims with all of ['full'] ===
+  reference: round-1 vote 0.646; logged round-1 moderator 0.615; logged final panel 0.638; gold insufficient 62; claims where >=2 members answered and all agreed 134
+  full    acc 0.646; vs vote  +0.0 (p=1); abstain 0.458 prec 0.43 recall 0.82; abstains on agreed claims 26/134; unparsed 0
+  defects named by FULL: {'satpratipaksa': 77, 'none': 74, 'asiddha': 68, 'savyabhicara': 20, 'badhita': 2}
+
+=== moderator qwen on llama members, pramana panel, first100: 260 claims with all of ['full'] ===
+  reference: round-1 vote 0.585; logged round-1 moderator 0.442; logged final panel 0.450; gold insufficient 62; claims where >=2 members answered and all agreed 149
+  full    acc 0.627; vs vote  +4.2 (p=0.21); abstain 0.408 prec 0.39 recall 0.66; abstains on agreed claims 22/149; unparsed 0
+  defects named by FULL: {'none': 118, 'satpratipaksa': 95, 'savyabhicara': 39, 'asiddha': 38, 'badhita': 4}

@@ -1,0 +1,4 @@
+# Same weights as qwen2.5:32b with an 8192-token window (see qwen2.5-14b-8k.Modelfile).
+# Create with: ollama create qwen2.5:32b-8k -f configs/ollama/qwen2.5-32b-8k.Modelfile
+FROM qwen2.5:32b
+PARAMETER num_ctx 8192

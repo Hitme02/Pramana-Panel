@@ -1,0 +1,34 @@
+window rep, datasets ['scifact', 'averitec']
+
+1) Vote minus LLM moderator, McNemar exact, Holm over the 8 model x panel tests
+  qwen2.5-14b-8k  pramana          n=140 moderator 0.707 vote 0.700 diff  -0.7  vote-only  10 moderator-only  11  p=1 Holm=1
+  qwen2.5-14b-8k  expertise        n=140 moderator 0.686 vote 0.721 diff  +3.6  vote-only  14 moderator-only   9  p=0.4 Holm=1
+  qwen2.5-14b-8k  expertise-indep  n=140 moderator 0.693 vote 0.714 diff  +2.1  vote-only  14 moderator-only  11  p=0.69 Holm=1
+  qwen2.5-14b-8k  generic          n=140 moderator 0.586 vote 0.693 diff +10.7  vote-only  24 moderator-only   9  p=0.014 Holm=0.054
+
+2) Does the role-family gap depend on the decision rule? (pramana minus generic, bootstrap 95% CI)
+  qwen2.5-14b-8k: gap under moderator +12.1 [+2.9,+21.4]; under vote +0.7 [-7.9,+10.0]; difference +11.4 [+1.4,+21.4]
+     McNemar pramana vs generic: moderator p=0.016, vote p=1
+     range over the 4 panels: moderator 12.1 pts (pramana 0.707, expertise 0.686, expertise-indep 0.693, generic 0.586); vote 2.9 pts (pramana 0.700, expertise 0.721, expertise-indep 0.714, generic 0.693)
+
+3) Where they differ: items the moderator gets right and the vote wrong (and vice versa)
+  qwen2.5-14b-8k  pramana          moderator-only  11 (gold insufficient  10) | vote-only  10 (moderator abstained  10; >=2 members answered and all agreed   2)
+  qwen2.5-14b-8k  expertise        moderator-only   9 (gold insufficient   5) | vote-only  14 (moderator abstained  13; >=2 members answered and all agreed   5)
+  qwen2.5-14b-8k  expertise-indep  moderator-only  11 (gold insufficient   8) | vote-only  14 (moderator abstained  12; >=2 members answered and all agreed   6)
+  qwen2.5-14b-8k  generic          moderator-only   9 (gold insufficient   4) | vote-only  24 (moderator abstained  14; >=2 members answered and all agreed   8)
+
+4) Abstention: rate and precision (gold insufficient among abstentions)
+  qwen2.5-14b-8k  pramana          moderator abstains 0.379 precision 0.60 recall 0.84
+  qwen2.5-14b-8k  pramana          vote      abstains 0.214 precision 0.73 recall 0.58
+  qwen2.5-14b-8k  expertise        moderator abstains 0.364 precision 0.61 recall 0.82
+  qwen2.5-14b-8k  expertise        vote      abstains 0.257 precision 0.75 recall 0.71
+  qwen2.5-14b-8k  expertise-indep  moderator abstains 0.436 precision 0.59 recall 0.95
+  qwen2.5-14b-8k  expertise-indep  vote      abstains 0.271 precision 0.74 recall 0.74
+  qwen2.5-14b-8k  generic          moderator abstains 0.436 precision 0.46 recall 0.74
+  qwen2.5-14b-8k  generic          vote      abstains 0.350 precision 0.63 recall 0.82
+
+5) Calls per item: full panel vs round 1 only (the vote needs only round 1)
+  qwen2.5-14b-8k  pramana          panel calls 5.61  rounds 1.12  round-1 member replies 4.0  tokens 11,107
+  qwen2.5-14b-8k  expertise        panel calls 5.68  rounds 1.14  round-1 member replies 4.0  tokens 10,005
+  qwen2.5-14b-8k  expertise-indep  panel calls 5.54  rounds 1.11  round-1 member replies 4.0  tokens 9,620
+  qwen2.5-14b-8k  generic          panel calls 5.57  rounds 1.11  round-1 member replies 4.0  tokens 9,545

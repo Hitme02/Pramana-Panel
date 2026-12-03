@@ -1,0 +1,23 @@
+{
+  "_labels.md.j2": "d9a76cc71570f69605d39e093ef70f198a5fcb7926694817e30ed536ea2462fb",
+  "_packet.md.j2": "047cd6c537a1dde3a2d6c1842da18ff279d9245e2698bbe76fb7c4fdbb35b586",
+  "baselines/cot_system.md.j2": "0a84267097278ed5bf06710f83a65b1db7a09728c8e488cc6555c87d345585a0",
+  "baselines/cot_user.md.j2": "c7e8f342d050f5f026b574589cdf1b6a05c567c7124a157eb74f923a11090e22",
+  "baselines/debate_user.md.j2": "38f864bac14c48f83742a46d80c1b690ca5c780c8a922409bc42fc28eff60226",
+  "expertise/_later_rounds.md.j2": "28bc58b0df982712bf3bc7f290116140373b37d3199ba7335442f8a88b8061a8",
+  "expertise/_silent.md.j2": "f293a0ac653d51d925030085d12730af97d111ad424759bf090d0b8f002c764a",
+  "expertise/agronomist.md.j2": "1c31cbb16dd49623103b1abdb93efe6ca20bc2cc9cca96b05e1e43857cb37184",
+  "expertise/hydrologist.md.j2": "fb138de20daccbeb2ba9def9f7b8087762c75b75a16da33833bf824a3e9e0a58",
+  "expertise/methodologist.md.j2": "9ee644cd6f63baf515c64b627cdebef32d71f67124be8e624a3541cec9cde982",
+  "expertise/physician.md.j2": "1609c223f6568bd23dcbcf26b46dbea14809cc7723075cc8b2674819f42e77d9",
+  "fidelity/system.md.j2": "1b7954e975a8834195db25155dad62f2f1ebdea0b00a0b2fd5c0cfe46a34fc22",
+  "fidelity/user.md.j2": "33408adda4466d8c30ab0cf85046c591795985769599481c492a70d27b413807",
+  "generic/member.md.j2": "196e4c3982af267b1d21e4776b7350eaf7e1eee20ad8d0776323519127713c22",
+  "judge.md.j2": "f5170aa117a53bd8dc19e8c68afe5a44a771be75528587543cc59bed1c49102f",
+  "judge_turn.md.j2": "1b1342eda03fc982811faa78326609bdda88c5abf1df7febb01c4155692a51d7",
+  "member_turn.md.j2": "8dd14b01487aac81112f45de5897d325a8eb77157ba21274fac0ea185040eb8e",
+  "pramana/anumana.md.j2": "1b28b498c57e8ce7c526a3b90818a2a5ad249174718812c8f1455e56819f2e94",
+  "pramana/pratyaksa.md.j2": "ae2b6712536afd291d182e8cdbe323d6e001ce94a7f51a0814cfbeea7631396a",
+  "pramana/sabda.md.j2": "56d0e6ee03613299cc1d0b842e0b35cc9f19f41c34c525d05ae859075eb2cd0a",
+  "pramana/upamana.md.j2": "30eae533aabf2c7bff7075aa900cfb022f291fa733a38ab3095209b53efc3c9c"
+}

@@ -1,0 +1,30 @@
+{% include "_packet.md.j2" %}
+# Round {{ round }} of at most {{ max_rounds }}
+
+# Members' positions
+{% for p in positions %}
+## {{ p.display }}
+- verdict: {{ p.verdict }} (confidence {{ "%.2f" | format(p.confidence) }}){% if p.previous %}; previous round: {{ p.previous }}{% endif %}
+
+- cited: {{ p.evidence_ids | join(", ") or "nothing" }}
+- basis: {{ p.basis }}
+{% if p.background_premises %}
+- premises not in the packet: {{ p.background_premises | join("; ") }}
+{% endif %}
+{% if p.details %}
+- details: {{ p.details }}
+{% endif %}
+{% if p.revision_reason %}
+- reason for change: {{ p.revision_reason }}
+{% endif %}
+
+{% endfor %}
+# Automatic checks
+{% for f in flags %}
+- {{ f }}
+{% else %}
+- none
+{% endfor %}
+
+# Task
+Reply with one JSON object only. Name the conflicts and their defects, write notes for members who should re-examine something, explain your rationale, then give your decision, verdict and confidence. Refer to members by the names used above.

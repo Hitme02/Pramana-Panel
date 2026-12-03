@@ -1,0 +1,44 @@
+\begin{table}[t]
+\caption{Moderator-prompt ablation: each model re-judging its own panels' round-1 transcripts (260 claims per panel). $\Delta$: accuracy points against \textsc{full} (exact McNemar, Holm over the five variants). Abst.: abstention rate (\%). Agreed: of the claims on which two or more members answered and all gave the same verdict, the share (\%) on which the moderator abstained.}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Variant & Acc. & $\Delta$ & $p_\text{Holm}$ & Abst. & Agreed \\
+\midrule
+\multicolumn{6}{l}{\textit{Llama-3.1-8B, no roles; round-1 vote 64.6\%}} \\
+\textsc{full} & 55.8 &  &  & 48 & 25 \\
+\textsc{no-vote-rule} & 63.5 & +7.7 & 0.11 & 40 & 22 \\
+\textsc{tally} & 63.1 & +7.3 & 0.11 & 43 & 22 \\
+\textsc{no-taxonomy} & 53.5 & $-$2.3 & 0.71 & 58 & 34 \\
+\textsc{plain} & 52.3 & $-$3.5 & 0.71 & 61 & 40 \\
+\textsc{minimal} & 65.8 & +10.0 & 0.05 & 8 & 1 \\
+\midrule
+\multicolumn{6}{l}{\textit{Llama-3.1-8B, evidence-type roles; round-1 vote 58.5\%}} \\
+\textsc{full} & 38.1 &  &  & 60 & 50 \\
+\textsc{no-vote-rule} & 42.7 & +4.6 & 0.80 & 50 & 38 \\
+\textsc{tally} & 42.7 & +4.6 & 0.80 & 57 & 48 \\
+\textsc{no-taxonomy} & 40.0 & +1.9 & 1.00 & 70 & 53 \\
+\textsc{plain} & 37.7 & $-$0.4 & 1.00 & 76 & 63 \\
+\textsc{minimal} & 63.8 & +25.8 & $<$0.01 & 7 & 3 \\
+\midrule
+\multicolumn{6}{l}{\textit{Qwen2.5-14B, no roles; round-1 vote 71.9\%}} \\
+\textsc{full} & 62.7 &  &  & 49 & 16 \\
+\textsc{no-vote-rule} & 65.0 & +2.3 & 0.57 & 43 & 12 \\
+\textsc{tally} & 63.5 & +0.8 & 0.86 & 47 & 13 \\
+\textsc{no-taxonomy} & 65.4 & +2.7 & 0.57 & 48 & 17 \\
+\textsc{plain} & 48.8 & $-$13.8 & $<$0.01 & 66 & 43 \\
+\textsc{minimal} & 70.8 & +8.1 & $<$0.01 & 29 & 1 \\
+\midrule
+\multicolumn{6}{l}{\textit{Qwen2.5-14B, evidence-type roles; round-1 vote 75.0\%}} \\
+\textsc{full} & 72.7 &  &  & 38 & 8 \\
+\textsc{no-vote-rule} & 76.2 & +3.5 & 0.51 & 37 & 5 \\
+\textsc{tally} & 74.2 & +1.5 & 0.97 & 38 & 6 \\
+\textsc{no-taxonomy} & 74.6 & +1.9 & 0.97 & 39 & 8 \\
+\textsc{plain} & 67.3 & $-$5.4 & 0.12 & 47 & 14 \\
+\textsc{minimal} & 76.9 & +4.2 & 0.51 & 18 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

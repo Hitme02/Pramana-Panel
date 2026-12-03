@@ -1,0 +1,3 @@
+full: Reply with one JSON object only. Name the conflicts and their defects, write notes for members who should re-examine something, explain your rationale, then give your decision, verdict and confidence. Refer to members by the names used above.
+notax: Reply with one JSON object only. Name the conflicts, write notes for members who should re-examine something, explain your rationale, then give your decision, verdict and confidence. Refer to members by the names used above.
+min: Reply with one JSON object only: your rationale, then the answer and your confidence.

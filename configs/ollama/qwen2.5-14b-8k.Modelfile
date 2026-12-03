@@ -1,0 +1,5 @@
+# Ollama's default 4096-token window is too small: a round-2 judge prompt on a
+# large SciFact packet is ~3.9k tokens before the reply. Same weights, larger window.
+# Create with: ollama create qwen2.5:14b-8k -f configs/ollama/qwen2.5-14b-8k.Modelfile
+FROM qwen2.5:14b
+PARAMETER num_ctx 8192

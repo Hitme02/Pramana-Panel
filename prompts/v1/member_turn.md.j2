@@ -1,0 +1,28 @@
+{% include "_packet.md.j2" %}
+# Round {{ round }} of at most {{ max_rounds }}
+{% if round == 1 %}
+You are answering independently. You cannot see the other members' positions.
+{% else %}
+Your position in round {{ round - 1 }}: {{ own.verdict }} (confidence {{ "%.2f" | format(own.confidence) }})
+{{ own.basis }}
+
+Other members' positions in round {{ round - 1 }}:
+{% for p in peers %}
+- {{ p.display }}: {{ p.verdict }} (confidence {{ "%.2f" | format(p.confidence) }}; cited: {{ p.evidence_ids | join(", ") or "nothing" }})
+  {{ p.basis }}
+{% endfor %}
+
+Moderator's notes:
+{% for n in notes %}
+- {{ n }}
+{% else %}
+- none
+{% endfor %}
+{% endif %}
+
+# Task
+Evaluate the claim as your instructions direct, and reply with one JSON object only.
+- basis: never leave it empty{% if allow_silent %}; if you return SILENT, say why what you are permitted to rely on does not settle the claim{% endif %}.
+- evidence_ids: every snippet ID you relied on, written exactly as it appears in brackets in the packet.
+- verdict: SUPPORT if the claim is true as stated, REFUTE if it is false as stated, MIXED if on your grounds one part of the claim holds and another part fails{% if allow_silent %}, SILENT if what you are permitted to rely on does not settle it{% endif %}. Use MIXED only for a claim whose separate parts come out differently, never because the evidence on a single point conflicts.
+- confidence: for SUPPORT, REFUTE or MIXED, the probability that your verdict is correct, above 0 and at most 1, for example 0.55 for a slight lean and 0.95 for near-certainty{% if allow_silent %}; for SILENT, 0{% endif %}.

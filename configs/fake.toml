@@ -1,0 +1,11 @@
+# Smoke-test configuration: a fake model that returns random, schema-valid replies.
+# Use it to check the pipeline end to end without a model server. Results are meaningless.
+
+[model]
+provider = "fake"
+name = "fake"
+
+[run]
+concurrency = 2
+cache_path = "cache/fake_cache.sqlite"
+runs_dir = "runs"

@@ -1,0 +1,13 @@
+# Claim
+{{ item.claim }}
+
+# Evidence packet
+{% for s in item.packet %}
+[{{ s.id }}] source type: {{ s.source_type | replace("_", " ") }}{% if s.source %}; source: {{ s.source }}{% endif %}
+
+{{ s.text }}
+
+{% else %}
+No evidence packet is provided for this claim.
+
+{% endfor %}

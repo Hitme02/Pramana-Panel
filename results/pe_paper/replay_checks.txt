@@ -1,0 +1,15 @@
+1) replay validity: subset of full pramana round-1 vs logged minus-X round-1 (qwen)
+  minus-pratyaksa  identical round-1 replies 400/400; R1-majority acc replayed 0.723 vs logged run 0.723
+  minus-anumana    identical round-1 replies 400/400; R1-majority acc replayed 0.710 vs logged run 0.710
+  minus-upamana    identical round-1 replies 400/400; R1-majority acc replayed 0.750 vs logged run 0.750
+  minus-sabda      identical round-1 replies 400/400; R1-majority acc replayed 0.718 vs logged run 0.718
+
+2) majority-class baselines (always predict the most common gold label of the pooled set / per dataset)
+  qwen2.5-14b-8k  scifact   n=170 gold mix {'supported': 74, 'insufficient': 64, 'contradicted': 32}  majority-class acc 0.435
+  qwen2.5-14b-8k  averitec  n=170 gold mix {'insufficient': 29, 'supported': 56, 'mixed': 28, 'contradicted': 57}  majority-class acc 0.335
+  qwen2.5-14b-8k  iks       n=60 gold mix {'supported': 41, 'contradicted': 8, 'mixed': 4, 'insufficient': 7}  majority-class acc 0.683
+  qwen2.5-14b-8k  pooled    majority-class acc 0.427
+  llama3.1-8b-8k  scifact   n=100 gold mix {'supported': 47, 'insufficient': 36, 'contradicted': 17}  majority-class acc 0.470
+  llama3.1-8b-8k  averitec  n=100 gold mix {'contradicted': 29, 'insufficient': 19, 'supported': 36, 'mixed': 16}  majority-class acc 0.360
+  llama3.1-8b-8k  iks       n=60 gold mix {'contradicted': 8, 'supported': 41, 'mixed': 4, 'insufficient': 7}  majority-class acc 0.683
+  llama3.1-8b-8k  pooled    majority-class acc 0.477

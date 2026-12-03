@@ -1,0 +1,15 @@
+{% include "_packet.md.j2" %}
+# Your previous answer
+{{ own.label }} (confidence {{ "%.2f" | format(own.confidence) }})
+{{ own.reasoning }}
+
+# Other agents' answers
+These are the answers to this claim from other agents:
+{% for a in others %}
+
+One agent's answer: {{ a.label }} (confidence {{ "%.2f" | format(a.confidence) }})
+{{ a.reasoning }}
+{% endfor %}
+
+# Task
+Using the reasoning from other agents as additional advice, give an updated answer. Reply with one JSON object only.

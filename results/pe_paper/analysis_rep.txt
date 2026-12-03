@@ -1,0 +1,98 @@
+window: rep; datasets ['scifact', 'averitec']
+
+====================================================================================================
+A. Pooled SciFact+AVeriTeC+IKS: oracle ceiling vs what each decision rule realizes (accuracy)
+====================================================================================================
+
+--- qwen2.5-14b-8k ---
+panel               n  oracle LLMjudge  R1maj FINmaj R1confw learnLODO learnCV |   cot    sc debate
+pramana           140   0.829    0.707  0.700  0.671   0.679     0.593   0.721 | 0.714 0.714  0.679
+expertise         140   0.814    0.686  0.721  0.729   0.721     0.643   0.664 | 0.714 0.714  0.679
+expertise-indep   140   0.821    0.693  0.714  0.729   0.729     0.664   0.707 | 0.714 0.714  0.679
+generic           140   0.779    0.586  0.693  0.686   0.714     0.679   0.707 | 0.714 0.714  0.679
+
+====================================================================================================
+B. Paired tests (McNemar exact; bootstrap 95% CI of the accuracy difference, points)
+====================================================================================================
+
+--- qwen2.5-14b-8k ---
+pramana           r1maj - judge    -0.7 [ -7.1, +5.7]  wins  10 losses  11  p=1.0000
+pramana            lodo - judge   -11.4 [-18.6, -5.0]  wins   4 losses  20  p=0.0015
+pramana            lodo - sc      -12.1 [-21.4, -2.9]  wins  15 losses  32  p=0.0186
+pramana           r1maj - sc       -1.4 [-10.7, +7.9]  wins  19 losses  21  p=0.8746
+pramana           judge - sc       -0.7 [ -9.3, +7.9]  wins  18 losses  19  p=1.0000
+expertise         r1maj - judge    +3.6 [ -2.9,+10.0]  wins  14 losses   9  p=0.4049
+expertise          lodo - judge    -4.3 [-11.4, +2.9]  wins  11 losses  17  p=0.3449
+expertise          lodo - sc       -7.1 [-15.7, +1.4]  wins  13 losses  23  p=0.1325
+expertise         r1maj - sc       +0.7 [ -6.4, +7.9]  wins  14 losses  13  p=1.0000
+expertise         judge - sc       -2.9 [ -8.6, +2.9]  wins   7 losses  11  p=0.4807
+expertise-indep   r1maj - judge    +2.1 [ -5.0, +9.3]  wins  14 losses  11  p=0.6900
+expertise-indep    lodo - judge    -2.9 [-10.0, +4.3]  wins  10 losses  14  p=0.5413
+expertise-indep    lodo - sc       -5.0 [-12.1, +2.1]  wins  10 losses  17  p=0.2478
+expertise-indep   r1maj - sc       +0.0 [ -6.4, +7.1]  wins  12 losses  12  p=1.0000
+expertise-indep   judge - sc       -2.1 [ -8.6, +4.3]  wins   8 losses  11  p=0.6476
+generic           r1maj - judge   +10.7 [ +2.9,+18.6]  wins  24 losses   9  p=0.0135
+generic            lodo - judge    +9.3 [ +0.7,+17.9]  wins  25 losses  12  p=0.0470
+generic            lodo - sc       -3.6 [-10.7, +2.9]  wins  10 losses  15  p=0.4244
+generic           r1maj - sc       -2.1 [ -8.6, +4.3]  wins   9 losses  12  p=0.6636
+generic           judge - sc      -12.9 [-20.7, -5.7]  wins   6 losses  24  p=0.0014
+
+====================================================================================================
+C. Per dataset: LLM judge vs R1 majority vs learned (LODO) vs SC
+====================================================================================================
+qwen2.5-14b-8k  pramana   scifact   n= 70 oracle 0.900 judge 0.786 r1maj 0.700 lodo 0.671 sc 0.771 cot 0.771
+qwen2.5-14b-8k  pramana   averitec  n= 70 oracle 0.757 judge 0.629 r1maj 0.700 lodo 0.514 sc 0.657 cot 0.657
+qwen2.5-14b-8k  generic   scifact   n= 70 oracle 0.814 judge 0.629 r1maj 0.743 lodo 0.743 sc 0.771 cot 0.771
+qwen2.5-14b-8k  generic   averitec  n= 70 oracle 0.743 judge 0.543 r1maj 0.643 lodo 0.614 sc 0.657 cot 0.657
+
+====================================================================================================
+D. Items where R1 majority is right but the LLM judge is wrong: what did the judge do?
+====================================================================================================
+qwen2.5-14b-8k  pramana          judge loses  10 (abstains  10; R1 unanimous>=2   2) | judge wins  11 (gold insufficient  10)
+qwen2.5-14b-8k  expertise        judge loses  14 (abstains  13; R1 unanimous>=2   5) | judge wins   9 (gold insufficient   5)
+qwen2.5-14b-8k  expertise-indep  judge loses  14 (abstains  12; R1 unanimous>=2   6) | judge wins  11 (gold insufficient   8)
+qwen2.5-14b-8k  generic          judge loses  24 (abstains  14; R1 unanimous>=2   8) | judge wins   9 (gold insufficient   4)
+
+====================================================================================================
+E. Exact Shapley value of each member (round 1 is blind, so every sub-panel is observable)
+====================================================================================================
+qwen2.5-14b-8k  pramana   maj    full=0.700 empty=0.271 | anumana: φ=+0.126 solo=0.643  pratyaksa: φ=+0.142 solo=0.664  sabda: φ=+0.132 solo=0.621  upamana: φ=+0.029 solo=0.429
+qwen2.5-14b-8k  pramana   oracle full=0.829 empty=0.000 | anumana: φ=+0.224 solo=0.643  pratyaksa: φ=+0.236 solo=0.664  sabda: φ=+0.227 solo=0.621  upamana: φ=+0.141 solo=0.429
+qwen2.5-14b-8k  expertise maj    full=0.721 empty=0.271 | agronomist: φ=+0.111 solo=0.636  hydrologist: φ=+0.096 solo=0.643  methodologist: φ=+0.108 solo=0.643  physician: φ=+0.135 solo=0.693
+qwen2.5-14b-8k  expertise oracle full=0.814 empty=0.000 | agronomist: φ=+0.199 solo=0.636  hydrologist: φ=+0.185 solo=0.643  methodologist: φ=+0.192 solo=0.643  physician: φ=+0.238 solo=0.693
+qwen2.5-14b-8k  generic   maj    full=0.693 empty=0.271 | generic_1: φ=+0.099 solo=0.643  generic_2: φ=+0.110 solo=0.657  generic_3: φ=+0.115 solo=0.664  generic_4: φ=+0.097 solo=0.657
+qwen2.5-14b-8k  generic   oracle full=0.779 empty=0.000 | generic_1: φ=+0.201 solo=0.643  generic_2: φ=+0.192 solo=0.657  generic_3: φ=+0.196 solo=0.664  generic_4: φ=+0.190 solo=0.657
+
+====================================================================================================
+F. Selective prediction (AURC, lower is better; abstain rate; abstention precision)
+====================================================================================================
+qwen2.5-14b-8k  pramana   judge    acc 0.707 AURC 0.099 abstain 0.379 abst-prec 0.60 (gold insuff 38)
+qwen2.5-14b-8k  pramana   learned  acc 0.593 AURC 0.140 abstain 0.336 abst-prec 0.49 (gold insuff 38)
+qwen2.5-14b-8k  pramana   sc       acc 0.714 AURC 0.114 abstain 0.321 abst-prec 0.73 (gold insuff 38)
+qwen2.5-14b-8k  generic   judge    acc 0.586 AURC 0.196 abstain 0.436 abst-prec 0.46 (gold insuff 38)
+qwen2.5-14b-8k  generic   learned  acc 0.679 AURC 0.099 abstain 0.364 abst-prec 0.61 (gold insuff 38)
+qwen2.5-14b-8k  generic   sc       acc 0.714 AURC 0.115 abstain 0.321 abst-prec 0.73 (gold insuff 38)
+qwen2.5-14b-8k  expertise judge    acc 0.686 AURC 0.126 abstain 0.364 abst-prec 0.61 (gold insuff 38)
+qwen2.5-14b-8k  expertise learned  acc 0.643 AURC 0.127 abstain 0.350 abst-prec 0.59 (gold insuff 38)
+qwen2.5-14b-8k  expertise sc       acc 0.714 AURC 0.118 abstain 0.321 abst-prec 0.73 (gold insuff 38)
+
+====================================================================================================
+G. Qwen ablations: panel minus one role, LLM judge vs R1 majority over the same 3 replies
+====================================================================================================
+pramana                    n=140 LLMjudge 0.707  R1maj 0.700  tokens/item 11,107
+pramana-minus-pratyaksa    n=140 LLMjudge 0.686  R1maj 0.679  tokens/item 8,366
+pramana-minus-anumana      n=140 LLMjudge 0.664  R1maj 0.686  tokens/item 8,749
+pramana-minus-upamana      n=140 LLMjudge 0.707  R1maj 0.707  tokens/item 8,451
+pramana-minus-sabda        n=140 LLMjudge 0.686  R1maj 0.671  tokens/item 7,889
+pramana-majority           n=140 LLMjudge 0.686  R1maj 0.700  tokens/item 8,013
+
+====================================================================================================
+H. Tokens and calls per item (evidence datasets)
+====================================================================================================
+qwen2.5-14b-8k  pramana          tokens   11,107 calls   5.6
+qwen2.5-14b-8k  expertise        tokens   10,005 calls   5.7
+qwen2.5-14b-8k  expertise-indep  tokens    9,620 calls   5.5
+qwen2.5-14b-8k  generic          tokens    9,545 calls   5.6
+qwen2.5-14b-8k  cot              tokens      802 calls   1.0
+qwen2.5-14b-8k  sc               tokens    4,542 calls   5.6
+qwen2.5-14b-8k  debate           tokens    6,044 calls   6.0

@@ -1,0 +1,28 @@
+# Second model family. Identical to default.toml except for the model name.
+
+[model]
+provider = "openai"                     # any OpenAI-compatible server; "fake" for smoke tests
+name = "llama3.1:8b-8k"                 # second model family; llama3.1:8b with an 8k window
+base_url = "http://localhost:11434/v1"  # Ollama default; vLLM is usually http://localhost:8000/v1
+api_key_env = "OPENAI_API_KEY"          # read from the environment; local servers ignore it
+temperature = 0.7                       # the same for every condition
+max_tokens = 1500
+seed = 13
+structured_output = "json_schema"       # "json_object" or "none" if the server lacks schema support
+parse_retries = 1
+timeout = 300
+context_window = 8192                   # must match num_ctx in the Modelfile
+
+[panel]
+max_rounds = 3
+
+[baselines]
+sc_n = 10                               # used only without --match-calls
+debate_agents = 3                       # Du et al. (2024) defaults
+debate_rounds = 2
+
+[run]
+concurrency = 2                         # 16 GB Mac: Ollama queues requests anyway
+cache_path = "cache/llm_cache.sqlite"
+runs_dir = "runs"
+prompt_version = "v1"

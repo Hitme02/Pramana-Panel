@@ -1,0 +1,5 @@
+{% if allow_silent %}
+Return SILENT when neither the packet nor your expertise settles the claim, including when the claim lies outside what your field can judge and the packet does not decide it. Silence is a correct answer here, not a failure.
+{% else %}
+You must return SUPPORT, REFUTE or MIXED. If the evidence is thin, choose the verdict it leans towards and give a low confidence.
+{% endif %}
