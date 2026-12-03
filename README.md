@@ -13,6 +13,10 @@ one another, their logged answers let us swap the moderator for another decision
 simple vote, without running any model again. We then re-run only the moderator with parts of its
 prompt removed or reworded.
 
+## Demo (Screen Recording)
+
+https://github.com/user-attachments/assets/62330304-a0c7-4771-acda-1f27d3d4e0bd
+
 ## The system: the Pramāṇa Panel
 
 A four-member panel checks whether a claim is backed by an evidence packet. Each member has its own
