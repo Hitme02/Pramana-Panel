@@ -42,6 +42,7 @@
 !/results/pe_paper/replay_checks.txt
 !/results/pe_paper/judge_jobs.jsonl.gz
 !/results/pe_paper/judge_results.jsonl
+!/results/pe_paper/gemma_alone.jsonl
 !/results/pe_paper/judge_analysis.txt
 
 # secrets, caches and build files anywhere

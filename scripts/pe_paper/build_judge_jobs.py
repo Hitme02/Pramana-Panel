@@ -30,11 +30,13 @@ from pramana_panel.results import read_predictions
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results/pe_paper/judge_jobs.jsonl.gz"
 SLUG = {"qwen": "qwen2.5-14b-8k", "llama": "llama3.1-8b-8k"}
-CONFIG = {"qwen": "configs/default.toml", "llama": "configs/llama.toml", "qwen32b": "configs/qwen32b.toml"}
+CONFIG = {"qwen": "configs/default.toml", "llama": "configs/llama.toml", "qwen32b": "configs/qwen32b.toml",
+          "gemma31b": "configs/gemma31b.toml"}
 TASKS = dict(line.split(": ", 1) for line in (ROOT / "prompts/pe1/tasks.txt").read_text().splitlines())
 ALL = list(VARIANTS)
 
-# (phase, judge, transcripts, panels, variants, item window) in priority order
+# (phase, judge, transcripts, panels, variants, item window[, samples]) in priority order. Sample 1 is the
+# original call; samples 2, 3, ... repeat it with their own nonce, hence their own seed.
 PHASES = [
     # the largest logged gaps first: Llama's moderator on the evidence-type panel (-13.5 vs the vote),
     # then Qwen's on the role-free panel (-10.0); each phase interleaves the datasets, so a run cut short
@@ -45,11 +47,17 @@ PHASES = [
     ("qwen-pramana", "qwen", "qwen", ["pramana"], ALL, "first100"),
     ("cross", "qwen", "llama", ["pramana", "generic"], ["full"], "first100"),
     ("cross", "llama", "qwen", ["pramana", "generic"], ["full"], "first100"),
-    ("big", "qwen32b", "llama", ["pramana", "generic"], ["full"], "first100"),
-    ("big", "qwen32b", "qwen", ["pramana", "generic"], ["full"], "first100"),
+    # a larger moderator (needs a 40 GB+ GPU): the frozen prompt and the three-sentence one
+    ("big", "qwen32b", "llama", ["pramana", "generic"], ["full", "min"], "first100"),
+    ("big", "qwen32b", "qwen", ["pramana", "generic"], ["full", "min"], "first100"),
     ("expertise", "llama", "llama", ["expertise"], ALL, "first100"),
     ("expertise", "qwen", "qwen", ["expertise"], ALL, "first100"),
     ("qwen-rep", "qwen", "qwen", ["pramana", "generic"], ALL, "101-170"),
+    # Llama's moderator agrees poorly with itself, so two more samples of FULL and MINIMAL
+    ("llama-resample", "llama", "llama", ["pramana", "generic"], ["full", "min"], "first100", (2, 3)),
+    # a larger open model (Gemma 4 31B) as moderator, through Google's API, where it is free of charge
+    ("gemma", "gemma31b", "llama", ["pramana", "generic"], ["full", "min"], "first100"),
+    ("gemma", "gemma31b", "qwen", ["pramana", "generic"], ["full", "min"], "first100"),
 ]
 
 
@@ -100,7 +108,8 @@ def main() -> None:
         check_against_cache(Path(args.check_cache), v1, transcripts)
 
     jobs, seen = [], set()
-    for phase, judge, src, panels, variants, which in PHASES:
+    for phase, judge, src, panels, variants, which, *rest in PHASES:
+        samples = rest[0] if rest else (1,)
         per_dataset = []
         for d in items:
             per_dataset.append([iid for iid in window(d, which)])
@@ -115,14 +124,17 @@ def main() -> None:
                     system = pe.render(sys_t)
                     user = pe.render("judge_turn.md.j2", **t["kw"], tally=t["tally"] if add_tally else "",
                                      task=TASKS[task])
-                    job_id = f"{judge}|{src}|{panel}|{iid}|{v}"
-                    if job_id in seen:
-                        continue
-                    seen.add(job_id)
-                    jobs.append(dict(id=job_id, phase=phase, judge=judge, config=CONFIG[judge], transcripts=src,
-                                     dataset=t["dataset"], window=which, panel=panel, item=iid, variant=v,
-                                     schema=schema.__name__, nonce=f"pe1/{v}/{panel}/judge/r1",
-                                     system=system, user=user))
+                    for k in samples:
+                        suffix = "" if k == 1 else f"|s{k}"
+                        job_id = f"{judge}|{src}|{panel}|{iid}|{v}{suffix}"
+                        if job_id in seen:
+                            continue
+                        seen.add(job_id)
+                        jobs.append(dict(id=job_id, phase=phase, judge=judge, config=CONFIG[judge], transcripts=src,
+                                         dataset=t["dataset"], window=which, panel=panel, item=iid, variant=v,
+                                         sample=k, schema=schema.__name__,
+                                         nonce=f"pe1/{v}/{panel}/judge/r1" + ("" if k == 1 else f"/s{k}"),
+                                         system=system, user=user))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT, "wt") as f:
         for j in jobs:

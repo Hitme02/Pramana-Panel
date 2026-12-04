@@ -49,7 +49,7 @@ flowchart TB
     L["Logged panel runs<br/>2 models x 4 role families x 260 claims"] --> R["Round-1 answers (blind):<br/>any decision rule or sub-panel can be replayed exactly"]
     R --> A["Replay decision rules<br/>moderator, vote, ceiling<br/><i>no model calls</i>"]
     R --> B["Compare role families<br/>under each rule<br/><i>no model calls</i>"]
-    R --> C["Re-run only the moderator<br/>with six prompt variants<br/><i>6,877 calls</i>"]
+    R --> C["Re-run only the moderator<br/>with six prompt variants<br/><i>16,234 calls</i>"]
     A --> Q1["RQ1: what does the<br/>moderator lose?"]
     B --> Q2["RQ2: does it change which<br/>roles look best?"]
     C --> Q3["RQ3: which part of its<br/>prompt matters?"]
@@ -58,7 +58,7 @@ flowchart TB
 Models: Qwen2.5-14B-Instruct and Llama-3.1-8B-Instruct (4-bit, Ollama, 8k context, temperature 0.7).
 Claims: the first 100 test claims of SciFact and of AVeriTeC, and 60 Indian traditional-knowledge
 claims (farming, water, health) with adjudicated human labels; Qwen test claims 101–170 are a
-held-out replication.
+held-out replication. Gemma 4 31B (Google's API) also moderated four of the panels.
 
 ## Findings
 
@@ -69,10 +69,14 @@ held-out replication.
 - **RQ2.** The moderator widened the gap between evidence-type roles and no roles by about 12 points
   in both models, in opposite directions, and this replicated on held-out claims. Under the vote the
   role families nearly converge.
-- **RQ3.** No single rule of the moderator prompt carried the cost. A three-sentence moderator came
-  within 1.2 points of the vote or beat it in every panel (+25.8 points over the full prompt on
-  Llama's evidence-type panel), and naming the decisions in plain English raised abstention by 9–17
-  points.
+- **RQ3.** No single rule of the moderator prompt explains the loss. A three-sentence moderator beat the
+  full prompt in all six panels re-judged (significantly in three, by 8 to 21 points) and came within 2.3
+  points of the vote or beat it; on Llama's expert panel it gained only 0.8. Naming the decisions in plain
+  English raised abstention by 9 to 19 points.
+- **A larger moderator.** With the three-sentence prompt, Gemma 4 31B beat the vote in all four panels it
+  moderated (13.0 points pooled), but it did as well answering alone (82.7%), without the panel. With the full
+  prompt it scored 7.2 points below its own single answer, and Llama's evidence-type roles trailed no roles by
+  16.3 points under Llama's own moderator but led by 6.2 under Gemma's.
 
 Recommendation: report a prompt-free vote beside every moderated result.
 

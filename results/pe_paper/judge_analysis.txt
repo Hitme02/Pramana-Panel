@@ -1,4 +1,37 @@
 
+=== moderator qwen on qwen members, generic panel, 101-170: 140 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.693; logged round-1 moderator 0.579; logged final panel 0.586; gold insufficient 38; claims where >=2 members answered and all agreed 67
+  full    acc 0.600; vs vote  -9.3 (p=0.011); abstain 0.529 prec 0.46 recall 0.89; abstains on agreed claims 11/67; unparsed 0
+  novote  acc 0.600 vs full  +0.0 (gains 13, losses 13, p=1, Holm 1); vs vote  -9.3 (p=0.019); abstain 0.421 prec 0.47 recall 0.74; abstains on agreed claims 6/67; unparsed 0
+  tally   acc 0.621 vs full  +2.1 (gains 9, losses 6, p=0.61, Holm 1); vs vote  -7.1 (p=0.041); abstain 0.493 prec 0.49 recall 0.89; abstains on agreed claims 6/67; unparsed 0
+  notax   acc 0.557 vs full  -4.3 (gains 8, losses 14, p=0.29, Holm 1); vs vote -13.6 (p=0.0026); abstain 0.457 prec 0.42 recall 0.71; abstains on agreed claims 12/67; unparsed 0
+  plain   acc 0.564 vs full  -3.6 (gains 7, losses 12, p=0.36, Holm 1); vs vote -12.9 (p=0.0014); abstain 0.643 prec 0.41 recall 0.97; abstains on agreed claims 22/67; unparsed 0
+  min     acc 0.693 vs full  +9.3 (gains 16, losses 3, p=0.0044, Holm 0.022); vs vote  +0.0 (p=1); abstain 0.343 prec 0.71 recall 0.89; abstains on agreed claims 1/67; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.829, kappa 0.73
+  defects named by FULL: {'none': 28, 'asiddha': 24, 'savyabhicara': 7, 'satpratipaksa': 6}
+
+=== moderator qwen on qwen members, pramana panel, 101-170: 140 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.700; logged round-1 moderator 0.707; logged final panel 0.707; gold insufficient 38; claims where >=2 members answered and all agreed 76
+  full    acc 0.686; vs vote  -1.4 (p=0.85); abstain 0.429 prec 0.57 recall 0.89; abstains on agreed claims 11/76; unparsed 0
+  novote  acc 0.707 vs full  +2.1 (gains 11, losses 8, p=0.65, Holm 1); vs vote  +0.7 (p=1); abstain 0.336 prec 0.60 recall 0.74; abstains on agreed claims 2/76; unparsed 0
+  tally   acc 0.714 vs full  +2.9 (gains 10, losses 6, p=0.45, Holm 1); vs vote  +1.4 (p=0.82); abstain 0.386 prec 0.59 recall 0.84; abstains on agreed claims 4/76; unparsed 0
+  notax   acc 0.657 vs full  -2.9 (gains 7, losses 11, p=0.48, Holm 1); vs vote  -4.3 (p=0.31); abstain 0.421 prec 0.53 recall 0.82; abstains on agreed claims 10/76; unparsed 0
+  plain   acc 0.693 vs full  +0.7 (gains 10, losses 9, p=1, Holm 1); vs vote  -0.7 (p=1); abstain 0.471 prec 0.55 recall 0.95; abstains on agreed claims 11/76; unparsed 0
+  min     acc 0.714 vs full  +2.9 (gains 20, losses 16, p=0.62, Holm 1); vs vote  +1.4 (p=0.83); abstain 0.186 prec 0.85 recall 0.58; abstains on agreed claims 0/76; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.857, kappa 0.78
+  defects named by FULL: {'none': 45, 'satpratipaksa': 29, 'savyabhicara': 18, 'asiddha': 11, 'badhita': 2}
+
+=== moderator llama on llama members, expertise panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.608; logged round-1 moderator 0.577; logged final panel 0.592; gold insufficient 62; claims where >=2 members answered and all agreed 131
+  full    acc 0.577; vs vote  -3.1 (p=0.45); abstain 0.469 prec 0.39 recall 0.76; abstains on agreed claims 36/131; unparsed 0
+  novote  acc 0.608 vs full  +3.1 (gains 31, losses 23, p=0.34, Holm 1); vs vote  +0.0 (p=1); abstain 0.365 prec 0.43 recall 0.66; abstains on agreed claims 24/131; unparsed 0
+  tally   acc 0.623 vs full  +4.6 (gains 29, losses 17, p=0.1, Holm 0.52); vs vote  +1.5 (p=0.73); abstain 0.423 prec 0.44 recall 0.77; abstains on agreed claims 31/131; unparsed 0
+  notax   acc 0.546 vs full  -3.1 (gains 26, losses 34, p=0.37, Holm 1); vs vote  -6.2 (p=0.12); abstain 0.515 prec 0.37 recall 0.79; abstains on agreed claims 38/131; unparsed 0
+  plain   acc 0.527 vs full  -5.0 (gains 21, losses 34, p=0.1, Holm 0.52); vs vote  -8.1 (p=0.05); abstain 0.573 prec 0.36 recall 0.87; abstains on agreed claims 47/131; unparsed 0
+  min     acc 0.585 vs full  +0.8 (gains 47, losses 45, p=0.92, Holm 1); vs vote  -2.3 (p=0.33); abstain 0.073 prec 0.68 recall 0.21; abstains on agreed claims 1/131; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.673, kappa 0.48
+  defects named by FULL: {'none': 377, 'satpratipaksa': 124, 'savyabhicara': 67, 'asiddha': 35, 'badhita': 33}
+
 === moderator llama on llama members, generic panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
   reference: round-1 vote 0.646; logged round-1 moderator 0.615; logged final panel 0.638; gold insufficient 62; claims where >=2 members answered and all agreed 134
   full    acc 0.558; vs vote  -8.8 (p=0.017); abstain 0.477 prec 0.36 recall 0.73; abstains on agreed claims 34/134; unparsed 0
@@ -20,6 +53,17 @@
   min     acc 0.638 vs full +25.8 (gains 104, losses 37, p=1.5e-08, Holm 7.3e-08); vs vote  +5.4 (p=0.038); abstain 0.069 prec 0.78 recall 0.23; abstains on agreed claims 5/149; unparsed 0
   test-retest: fresh FULL vs logged round-1 moderator agree 0.546, kappa 0.21
   defects named by FULL: {'none': 238, 'satpratipaksa': 166, 'savyabhicara': 72, 'asiddha': 39, 'badhita': 18}
+
+=== moderator qwen on qwen members, expertise panel, first100: 259 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
+  reference: round-1 vote 0.749; logged round-1 moderator 0.687; logged final panel 0.695; gold insufficient 62; claims where >=2 members answered and all agreed 154
+  full    acc 0.656; vs vote  -9.3 (p=8.4e-06); abstain 0.375 prec 0.47 recall 0.74; abstains on agreed claims 16/154; unparsed 0
+  novote  acc 0.703 vs full  +4.6 (gains 14, losses 2, p=0.0042, Holm 0.017); vs vote  -4.6 (p=0.017); abstain 0.390 prec 0.53 recall 0.87; abstains on agreed claims 13/154; unparsed 0
+  tally   acc 0.695 vs full  +3.9 (gains 14, losses 4, p=0.031, Holm 0.093); vs vote  -5.4 (p=0.0066); abstain 0.386 prec 0.54 recall 0.87; abstains on agreed claims 9/154; unparsed 0
+  notax   acc 0.691 vs full  +3.5 (gains 15, losses 6, p=0.078, Holm 0.16); vs vote  -5.8 (p=0.0026); abstain 0.409 prec 0.52 recall 0.89; abstains on agreed claims 15/154; unparsed 0
+  plain   acc 0.641 vs full  -1.5 (gains 10, losses 14, p=0.54, Holm 0.54); vs vote -10.8 (p=1.9e-06); abstain 0.490 prec 0.43 recall 0.89; abstains on agreed claims 28/154; unparsed 0
+  min     acc 0.741 vs full  +8.5 (gains 27, losses 5, p=0.00011, Holm 0.00057); vs vote  -0.8 (p=0.77); abstain 0.259 prec 0.76 recall 0.82; abstains on agreed claims 2/154; unparsed 0
+  test-retest: fresh FULL vs logged round-1 moderator agree 0.876, kappa 0.82
+  defects named by FULL: {'none': 39, 'satpratipaksa': 39, 'asiddha': 22, 'savyabhicara': 11}
 
 === moderator qwen on qwen members, generic panel, first100: 260 claims with all of ['full', 'novote', 'tally', 'notax', 'plain', 'min'] ===
   reference: round-1 vote 0.719; logged round-1 moderator 0.623; logged final panel 0.619; gold insufficient 62; claims where >=2 members answered and all agreed 143
@@ -43,15 +87,39 @@
   test-retest: fresh FULL vs logged round-1 moderator agree 0.881, kappa 0.82
   defects named by FULL: {'none': 65, 'satpratipaksa': 51, 'savyabhicara': 28, 'asiddha': 24, 'badhita': 1}
 
-=== moderator llama on qwen members, generic panel, first100: 58 claims with all of ['full'] ===
-  reference: round-1 vote 0.707; logged round-1 moderator 0.655; logged final panel 0.655; gold insufficient 12; claims where >=2 members answered and all agreed 36
-  full    acc 0.534; vs vote -17.2 (p=0.013); abstain 0.500 prec 0.31 recall 0.75; abstains on agreed claims 9/36; unparsed 0
-  defects named by FULL: {'none': 90, 'satpratipaksa': 31, 'savyabhicara': 9, 'asiddha': 6, 'badhita': 5}
+=== moderator gemma31b on llama members, generic panel, first100: 260 claims with all of ['full', 'min'] ===
+  reference: round-1 vote 0.646; logged round-1 moderator 0.615; logged final panel 0.638; gold insufficient 62; claims where >=2 members answered and all agreed 134
+  full    acc 0.738; vs vote  +9.2 (p=0.0049); abstain 0.296 prec 0.60 recall 0.74; abstains on agreed claims 22/134; unparsed 0
+  min     acc 0.808 vs full  +6.9 (gains 26, losses 8, p=0.0029, Holm 0.0029); vs vote +16.2 (p=1.6e-08); abstain 0.181 prec 0.87 recall 0.66; abstains on agreed claims 6/134; unparsed 0
+  defects named by FULL: {'asiddha': 61, 'none': 53, 'badhita': 12, 'savyabhicara': 9, 'satpratipaksa': 4}
 
-=== moderator llama on qwen members, pramana panel, first100: 59 claims with all of ['full'] ===
-  reference: round-1 vote 0.763; logged round-1 moderator 0.729; logged final panel 0.763; gold insufficient 13; claims where >=2 members answered and all agreed 36
-  full    acc 0.593; vs vote -16.9 (p=0.052); abstain 0.492 prec 0.38 recall 0.85; abstains on agreed claims 13/36; unparsed 0
-  defects named by FULL: {'none': 54, 'satpratipaksa': 30, 'savyabhicara': 20, 'asiddha': 6, 'badhita': 5}
+=== moderator gemma31b on llama members, pramana panel, first100: 260 claims with all of ['full', 'min'] ===
+  reference: round-1 vote 0.585; logged round-1 moderator 0.442; logged final panel 0.450; gold insufficient 62; claims where >=2 members answered and all agreed 149
+  full    acc 0.800; vs vote +21.5 (p=1.1e-08); abstain 0.312 prec 0.67 recall 0.87; abstains on agreed claims 36/149; unparsed 0
+  min     acc 0.800 vs full  +0.0 (gains 19, losses 19, p=1, Holm 1); vs vote +21.5 (p=4.1e-10); abstain 0.162 prec 0.88 recall 0.60; abstains on agreed claims 15/149; unparsed 0
+  defects named by FULL: {'asiddha': 62, 'none': 47, 'badhita': 38, 'savyabhicara': 4, 'satpratipaksa': 4}
+
+=== moderator gemma31b on qwen members, generic panel, first100: 260 claims with all of ['full', 'min'] ===
+  reference: round-1 vote 0.719; logged round-1 moderator 0.623; logged final panel 0.619; gold insufficient 62; claims where >=2 members answered and all agreed 143
+  full    acc 0.715; vs vote  -0.4 (p=1); abstain 0.377 prec 0.56 recall 0.89; abstains on agreed claims 14/143; unparsed 0
+  min     acc 0.785 vs full  +6.9 (gains 24, losses 6, p=0.0014, Holm 0.0014); vs vote  +6.5 (p=0.00022); abstain 0.281 prec 0.73 recall 0.85; abstains on agreed claims 0/143; unparsed 0
+  defects named by FULL: {'none': 28, 'asiddha': 12, 'badhita': 6, 'savyabhicara': 2, 'satpratipaksa': 1}
+
+=== moderator gemma31b on qwen members, pramana panel, first100: 260 claims with all of ['full', 'min'] ===
+  reference: round-1 vote 0.750; logged round-1 moderator 0.762; logged final panel 0.769; gold insufficient 62; claims where >=2 members answered and all agreed 148
+  full    acc 0.765; vs vote  +1.5 (p=0.68); abstain 0.342 prec 0.60 recall 0.85; abstains on agreed claims 20/148; unparsed 0
+  min     acc 0.827 vs full  +6.2 (gains 26, losses 10, p=0.011, Holm 0.011); vs vote  +7.7 (p=0.0012); abstain 0.208 prec 0.83 recall 0.73; abstains on agreed claims 2/148; unparsed 0
+  defects named by FULL: {'none': 38, 'asiddha': 27, 'badhita': 12, 'satpratipaksa': 6, 'savyabhicara': 5}
+
+=== moderator llama on qwen members, generic panel, first100: 260 claims with all of ['full'] ===
+  reference: round-1 vote 0.719; logged round-1 moderator 0.623; logged final panel 0.619; gold insufficient 62; claims where >=2 members answered and all agreed 143
+  full    acc 0.581; vs vote -13.8 (p=7.1e-06); abstain 0.515 prec 0.43 recall 0.92; abstains on agreed claims 39/143; unparsed 0
+  defects named by FULL: {'none': 362, 'satpratipaksa': 131, 'savyabhicara': 51, 'badhita': 40, 'asiddha': 38}
+
+=== moderator llama on qwen members, pramana panel, first100: 260 claims with all of ['full'] ===
+  reference: round-1 vote 0.750; logged round-1 moderator 0.762; logged final panel 0.769; gold insufficient 62; claims where >=2 members answered and all agreed 148
+  full    acc 0.592; vs vote -15.8 (p=4.6e-05); abstain 0.527 prec 0.42 recall 0.92; abstains on agreed claims 49/148; unparsed 0
+  defects named by FULL: {'none': 226, 'satpratipaksa': 157, 'savyabhicara': 77, 'asiddha': 31, 'badhita': 15}
 
 === moderator qwen on llama members, generic panel, first100: 260 claims with all of ['full'] ===
   reference: round-1 vote 0.646; logged round-1 moderator 0.615; logged final panel 0.638; gold insufficient 62; claims where >=2 members answered and all agreed 134
@@ -62,3 +130,97 @@
   reference: round-1 vote 0.585; logged round-1 moderator 0.442; logged final panel 0.450; gold insufficient 62; claims where >=2 members answered and all agreed 149
   full    acc 0.627; vs vote  +4.2 (p=0.21); abstain 0.408 prec 0.39 recall 0.66; abstains on agreed claims 22/149; unparsed 0
   defects named by FULL: {'none': 118, 'satpratipaksa': 95, 'savyabhicara': 39, 'asiddha': 38, 'badhita': 4}
+
+=== role-family gap: evidence-type minus role-free accuracy (points) on the same claims, 95% bootstrap CI ===
+  moderator llama, first100, 260 claims
+    full    gap -17.7 (CI -25.0 to -10.8)
+    novote  gap -20.8 (CI -27.7 to -13.8)
+    tally   gap -20.4 (CI -27.7 to -13.5)
+    notax   gap -13.5 (CI -20.0 to -6.5)
+    plain   gap -14.6 (CI -21.2 to -8.1)
+    min     gap -1.9 (CI -7.3 to +3.5)
+    vote    gap -6.2 (CI -12.3 to +0.0)
+    gap under FULL minus gap under MINIMAL -15.8 (CI -24.2 to -7.3)
+  moderator qwen, 101-170, 140 claims
+    full    gap +8.6 (CI +0.0 to +17.1)
+    novote  gap +10.7 (CI +1.4 to +20.0)
+    tally   gap +9.3 (CI +1.4 to +17.1)
+    notax   gap +10.0 (CI +0.7 to +19.3)
+    plain   gap +12.9 (CI +4.3 to +21.4)
+    min     gap +2.1 (CI -6.4 to +10.7)
+    vote    gap +0.7 (CI -7.9 to +9.3)
+    gap under FULL minus gap under MINIMAL +6.4 (CI -2.9 to +15.7)
+  moderator qwen, first100, 260 claims
+    full    gap +10.0 (CI +3.8 to +16.2)
+    novote  gap +11.2 (CI +5.0 to +17.3)
+    tally   gap +10.8 (CI +5.0 to +16.9)
+    notax   gap +9.2 (CI +3.5 to +15.0)
+    plain   gap +18.5 (CI +11.5 to +25.0)
+    min     gap +6.2 (CI +0.8 to +11.5)
+    vote    gap +3.1 (CI -2.7 to +8.8)
+    gap under FULL minus gap under MINIMAL +3.8 (CI -2.3 to +9.2)
+
+=== the same transcripts, the other model as moderator: its FULL against the members' own model's FULL ===
+  gemma31b judging llama members, generic panel, first100, 260 claims: 73.8 against llama's own 55.8 (+18.1, gains 69, losses 22, p=8.2e-07); round-1 vote 64.6
+  gemma31b judging llama members, pramana panel, first100, 260 claims: 80.0 against llama's own 38.1 (+41.9, gains 121, losses 12, p=7.8e-24); round-1 vote 58.5
+  gemma31b judging qwen members, generic panel, first100, 260 claims: 71.5 against qwen's own 62.7 (+8.8, gains 33, losses 10, p=0.00061); round-1 vote 71.9
+  gemma31b judging qwen members, pramana panel, first100, 260 claims: 76.5 against qwen's own 72.7 (+3.8, gains 28, losses 18, p=0.18); round-1 vote 75.0
+  llama judging qwen members, generic panel, first100, 260 claims: 58.1 against qwen's own 62.7 (-4.6, gains 24, losses 36, p=0.16); round-1 vote 71.9
+  llama judging qwen members, pramana panel, first100, 260 claims: 59.2 against qwen's own 72.7 (-13.5, gains 22, losses 57, p=0.0001); round-1 vote 75.0
+  qwen judging llama members, generic panel, first100, 260 claims: 64.6 against llama's own 55.8 (+8.8, gains 50, losses 27, p=0.012); round-1 vote 64.6
+  qwen judging llama members, pramana panel, first100, 260 claims: 62.7 against llama's own 38.1 (+24.6, gains 85, losses 21, p=2.6e-10); round-1 vote 58.5
+
+=== repeated samples: the same moderator call sampled again ===
+  moderator llama on llama members, generic panel, first100, full: 260 claims x 3 samples; accuracy per sample 55.8, 59.2, 61.9; mean 59.0; majority label 59.6; abstain 44.5; mean pairwise kappa 0.55
+  moderator llama on llama members, generic panel, first100, min: 260 claims x 3 samples; accuracy per sample 65.8, 64.2, 65.8; mean 65.3; majority label 65.8; abstain 8.3; mean pairwise kappa 0.75
+  moderator llama on llama members, pramana panel, first100, full: 260 claims x 3 samples; accuracy per sample 38.1, 45.8, 44.2; mean 42.7; majority label 45.0; abstain 57.2; mean pairwise kappa 0.25
+  moderator llama on llama members, pramana panel, first100, min: 260 claims x 3 samples; accuracy per sample 63.8, 63.5, 62.7; mean 63.3; majority label 62.7; abstain 6.4; mean pairwise kappa 0.67
+  llama on llama, generic, first100: MINIMAL minus FULL, averaged over samples, 260 claims: +6.3 (CI +0.5 to +12.1)
+  llama on llama, pramana, first100: MINIMAL minus FULL, averaged over samples, 260 claims: +20.6 (CI +13.6 to +27.6)
+  llama on llama, first100: role-family gap averaged over samples, 260 claims: FULL -16.3 (CI -21.2 to -11.5); MINIMAL -1.9 (CI -6.4 to +2.4); FULL minus MINIMAL -14.4 (CI -20.3 to -8.3)
+
+=== paper table: accuracy averaged over all samples of each call; Holm over the variants of a panel ===
+  qwen, pramana, 260 claims: vote 75.0; full 72.7; novote 76.2 (+3.5, Holm 0.51, vs vote +1.2); tally 74.2 (+1.5, Holm 0.97, vs vote -0.8); notax 74.6 (+1.9, Holm 0.97, vs vote -0.4); plain 67.3 (-5.4, Holm 0.12, vs vote -7.7); min 76.9 (+4.2, Holm 0.51, vs vote +1.9)
+  qwen, expertise, 259 claims: vote 74.9; full 65.6; novote 70.3 (+4.6, Holm 0.017, vs vote -4.6); tally 69.5 (+3.9, Holm 0.093, vs vote -5.4); notax 69.1 (+3.5, Holm 0.16, vs vote -5.8); plain 64.1 (-1.5, Holm 0.54, vs vote -10.8); min 74.1 (+8.5, Holm 0.00057, vs vote -0.8)
+  qwen, generic, 260 claims: vote 71.9; full 62.7; novote 65.0 (+2.3, Holm 0.57, vs vote -6.9); tally 63.5 (+0.8, Holm 0.86, vs vote -8.5); notax 65.4 (+2.7, Holm 0.57, vs vote -6.5); plain 48.8 (-13.8, Holm 1e-06, vs vote -23.1); min 70.8 (+8.1, Holm 0.0013, vs vote -1.2)
+  llama, pramana, 260 claims: vote 58.5; full 42.7; novote 42.7 (+0.0, Holm 1, vs vote -15.8); tally 42.7 (+0.0, Holm 1, vs vote -15.8); notax 40.0 (-2.7, Holm 1, vs vote -18.5); plain 37.7 (-5.0, Holm 0.3, vs vote -20.8); min 63.3 (+20.6, Holm 2.5e-05, vs vote +4.9)
+  llama, expertise, 260 claims: vote 60.8; full 57.7; novote 60.8 (+3.1, Holm 1, vs vote +0.0); tally 62.3 (+4.6, Holm 0.52, vs vote +1.5); notax 54.6 (-3.1, Holm 1, vs vote -6.2); plain 52.7 (-5.0, Holm 0.52, vs vote -8.1); min 58.5 (+0.8, Holm 1, vs vote -2.3)
+  llama, generic, 260 claims: vote 64.6; full 59.0; novote 63.5 (+4.5, Holm 0.19, vs vote -1.2); tally 63.1 (+4.1, Holm 0.19, vs vote -1.5); notax 53.5 (-5.5, Holm 0.13, vs vote -11.2); plain 52.3 (-6.7, Holm 0.091, vs vote -12.3); min 65.3 (+6.3, Holm 0.13, vs vote +0.6)
+  qwen, pramana: full abstains 37.7%, on agreed claims 8.1%, precision 0.51, recall 0.81; plain abstains 46.5%, on agreed claims 13.5%, precision 0.45, recall 0.87; min abstains 18.5%, on agreed claims 0.7%, precision 0.79, recall 0.61
+  qwen, expertise: full abstains 37.5%, on agreed claims 10.4%, precision 0.47, recall 0.74; plain abstains 49.0%, on agreed claims 18.2%, precision 0.43, recall 0.89; min abstains 25.9%, on agreed claims 1.3%, precision 0.76, recall 0.82
+  qwen, generic: full abstains 48.8%, on agreed claims 16.1%, precision 0.43, recall 0.89; plain abstains 66.2%, on agreed claims 43.4%, precision 0.34, recall 0.94; min abstains 29.2%, on agreed claims 1.4%, precision 0.68, recall 0.84
+  llama, pramana: full abstains 57.2%, on agreed claims 44.3%, precision 0.32, recall 0.76; plain abstains 76.2%, on agreed claims 63.1%, precision 0.29, recall 0.94; min abstains 6.4%, on agreed claims 1.6%, precision 0.82, recall 0.22
+  llama, expertise: full abstains 46.9%, on agreed claims 27.5%, precision 0.39, recall 0.76; plain abstains 57.3%, on agreed claims 35.9%, precision 0.36, recall 0.87; min abstains 7.3%, on agreed claims 0.8%, precision 0.68, recall 0.21
+  llama, generic: full abstains 44.5%, on agreed claims 23.4%, precision 0.41, recall 0.76; plain abstains 61.2%, on agreed claims 39.6%, precision 0.35, recall 0.89; min abstains 8.3%, on agreed claims 0.2%, precision 0.89, recall 0.31
+
+=== larger moderator: Gemma-4-31B, FULL against MINIMAL against the vote ===
+  qwen members, pramana, 260 claims: FULL 76.5 (abstains 34%); MINIMAL 82.7 (abstains 21%), Holm n/a, p=0.011; vote 75.0; the members' own model with FULL 72.7
+  qwen members, generic, 260 claims: FULL 71.5 (abstains 38%); MINIMAL 78.5 (abstains 28%), Holm n/a, p=0.0014; vote 71.9; the members' own model with FULL 62.7
+  llama members, pramana, 260 claims: FULL 80.0 (abstains 31%); MINIMAL 80.0 (abstains 16%), Holm n/a, p=1; vote 58.5; the members' own model with FULL 42.7
+  llama members, generic, 260 claims: FULL 73.8 (abstains 30%); MINIMAL 80.8 (abstains 18%), Holm n/a, p=0.0029; vote 64.6; the members' own model with FULL 59.0
+  pooled over 4 panels, 260 claims: MINIMAL minus FULL +5.0 (CI +2.0 to +8.1)
+  pooled over 4 panels, 260 claims: FULL minus vote +8.0 (CI +3.9 to +12.1)
+  pooled over 4 panels, 260 claims: MINIMAL minus vote +13.0 (CI +9.8 to +16.2)
+  qwen members, full, 260 claims: evidence-type minus role-free +5.0 (CI +0.8 to +9.2) under Gemma-4-31B, +10.0 (CI +3.8 to +16.2) under the members' own model; change -5.0 (CI -11.2 to +1.2)
+  qwen members, min, 260 claims: evidence-type minus role-free +4.2 (CI +0.0 to +8.5) under Gemma-4-31B, +6.2 (CI +0.8 to +11.5) under the members' own model; change -1.9 (CI -6.9 to +3.1)
+  qwen members, 260 claims: evidence-type minus role-free +3.1 (CI -2.7 to +8.8) under the vote
+  llama members, full, 260 claims: evidence-type minus role-free +6.2 (CI +1.9 to +10.8) under Gemma-4-31B, -16.3 (CI -21.2 to -11.5) under the members' own model; change +22.4 (CI +16.3 to +28.6)
+  llama members, min, 260 claims: evidence-type minus role-free -0.8 (CI -4.6 to +3.1) under Gemma-4-31B, -1.9 (CI -6.4 to +2.4) under the members' own model; change +1.2 (CI -4.0 to +6.3)
+  llama members, 260 claims: evidence-type minus role-free -6.2 (CI -12.3 to +0.0) under the vote
+
+=== Gemma-4-31B alone (frozen single-answer prompt), 260 claims: accuracy 82.7, abstains 24%, unparsed 0 ===
+  qwen members, pramana: FULL minus alone -6.2 (CI -10.8 to -1.5), p=0.014
+  qwen members, pramana: MINIMAL minus alone +0.0 (CI -3.5 to +3.5), p=1
+  qwen members, pramana: vote minus alone -7.7 (CI -13.1 to -2.3), p=0.0078
+  qwen members, generic: FULL minus alone -11.2 (CI -16.5 to -6.2), p=3.8e-05
+  qwen members, generic: MINIMAL minus alone -4.2 (CI -8.8 to +0.4), p=0.099
+  qwen members, generic: vote minus alone -10.8 (CI -16.2 to -5.4), p=0.00018
+  llama members, pramana: FULL minus alone -2.7 (CI -7.3 to +1.9), p=0.34
+  llama members, pramana: MINIMAL minus alone -2.7 (CI -7.3 to +1.9), p=0.31
+  llama members, pramana: vote minus alone -24.2 (CI -31.2 to -17.3), p=1.9e-11
+  llama members, generic: FULL minus alone -8.8 (CI -13.5 to -4.2), p=0.00029
+  llama members, generic: MINIMAL minus alone -1.9 (CI -6.2 to +2.3), p=0.46
+  llama members, generic: vote minus alone -18.1 (CI -24.2 to -11.9), p=2.3e-08
+  pooled over 4 panels, 260 claims: FULL minus alone -7.2 (CI -11.0 to -3.5)
+  pooled over 4 panels, 260 claims: MINIMAL minus alone -2.2 (CI -5.5 to +1.2)
+  pooled over 4 panels, 260 claims: vote minus alone -15.2 (CI -19.6 to -10.8)

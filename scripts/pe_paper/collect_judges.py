@@ -87,7 +87,7 @@ def main() -> None:
             (label, decision), conf, defs, err = to_label(r.parsed), r.parsed.confidence, defects(r.parsed), None
         rows.append({k: j[k] for k in ("id", "phase", "judge", "transcripts", "dataset", "window", "panel", "item",
                                        "variant")}
-                    | dict(gold=gold[j["item"]], label=label, decision=decision, conf=conf, defects=defs, error=err,
+                    | dict(sample=j.get("sample", 1), gold=gold[j["item"]], label=label, decision=decision, conf=conf, defects=defs, error=err,
                            tokens=r.prompt_tokens + r.completion_tokens, attempts=r.attempts))
     if args.out:
         Path(args.out).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows))
@@ -95,16 +95,17 @@ def main() -> None:
 
     groups = defaultdict(list)
     for x in rows:
-        groups[(x["judge"], x["transcripts"], x["panel"], x["window"], x["variant"])].append(x)
+        groups[(x["judge"], x["transcripts"], x["panel"], x["window"], x["variant"], x["sample"])].append(x)
     order = ["full", "novote", "tally", "notax", "plain", "min"]
     print(f"{'judge':8} {'members':8} {'panel':10} {'items':8} {'variant':7} {'n':>4} {'acc':>6} {'abstain':>7} "
           f"{'unparsed':>8}")
-    for key in sorted(groups, key=lambda k: (k[0], k[1], k[2], k[3], order.index(k[4]))):
+    for key in sorted(groups, key=lambda k: (k[0], k[1], k[2], k[3], order.index(k[4]), k[5])):
         xs = groups[key]
+        v = key[4] if key[5] == 1 else f"{key[4]}#{key[5]}"
         acc = sum(x["label"] == x["gold"] for x in xs) / len(xs)
         ab = sum(x["label"] == "insufficient" for x in xs) / len(xs)
         bad = sum(x["error"] is not None for x in xs)
-        print(f"{key[0]:8} {key[1]:8} {key[2]:10} {key[3]:8} {key[4]:7} {len(xs):4d} {acc:6.3f} {ab:7.3f} {bad:8d}")
+        print(f"{key[0]:8} {key[1]:8} {key[2]:10} {key[3]:8} {v:7} {len(xs):4d} {acc:6.3f} {ab:7.3f} {bad:8d}")
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ Only the moderator is called again, on the logged round-1 transcripts, with six 
 | Step | Script |
 |---|---|
 | write the variants in `prompts/pe1/` from `prompts/v1` (frozen) | `make_judge_prompts.py` |
-| render all 13,120 moderator calls; `--check-cache` confirms the rebuilt prompts match the original run's requests (180 of 180) | `build_judge_jobs.py` |
+| render all 18,320 moderator calls; `--check-cache` confirms the rebuilt prompts match the original run's requests (180 of 180) | `build_judge_jobs.py` |
 | write the Colab notebook / the upload bundle | `make_notebook.py`, `make_pe_bundle.sh` |
 | on Colab: send the calls (resumable; replies go to `cache/pe_judge_cache.sqlite`) | `run_judges.py` |
 | read the replies back from the cache, then the table, Figure 4 and statistics | `collect_judges.py`, `analyze_judges.py` |
@@ -43,6 +43,11 @@ PYTHONPATH=src .venv/bin/python scripts/pe_paper/collect_judges.py --out results
 uv run --with numpy --with scipy --with matplotlib python scripts/pe_paper/analyze_judges.py   # judge_analysis.txt, table, Figure 4
 ```
 
-Done (2026-12-03): the four main phases (each model re-judging its own evidence-type and role-free
-panels, 6,240 calls), Qwen judging Llama's transcripts (520), Llama judging Qwen's (117 of 520).
-Not run: the 32B moderator, the expert-persona panels, the held-out Qwen claims 101–170.
+Done (16,234 calls: 14,154 on Colab A100, L4 and T4 GPUs, 2,080 on Google's API): each model re-judging its own
+evidence-type, expert and role-free panels (9,354), Qwen re-judging its held-out claims 101–170 (1,680), each
+model judging the other's answers with FULL (1,040), two more samples of FULL and MINIMAL on Llama's
+evidence-type and role-free panels (2,080), and Gemma 4 31B judging both models' evidence-type and role-free
+panels with FULL and MINIMAL (2,080). Table III and Figure 4 average over the samples of a call. Not run: the
+32B Qwen moderator (`big`, needs a 40 GB+ GPU). The Gemma command, with its spending stop (rupees, worst case):
+`run_judges.py --judge gemma31b --phase gemma --max-inr 125` (needs `GEMINI_API_KEY` in the environment).
+`run_gemma_alone.py` asks Gemma the same 260 claims without the members' answers (the frozen single-answer prompt).

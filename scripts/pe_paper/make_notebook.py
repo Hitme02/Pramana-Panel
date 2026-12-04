@@ -141,8 +141,8 @@ called: no panel is re-run, so this is a fraction of the first experiment's GPU 
 `dist/pe-judges.zip`; upload it to Google Drive as `MyDrive/pramana-panel/pe-judges.zip`.
 
 **In the session:** *Runtime → Change runtime type → A100*, set `MAX_MINUTES` below, then
-*Runtime → Run all*. Any GPU works (A100 fastest; a T4 is about 4-6x slower and skips the
-32B moderator). Phases run most important first; each reply is saved as it arrives, and the
+*Runtime → Run all*. Any GPU works, but only a 40 GB+ GPU (A100) runs the 32B moderator; a T4
+is about 2-4x slower and skips it. Phases run most important first; each reply is saved as it arrives, and the
 state goes to `MyDrive/pramana-panel/state_pe/` every few minutes. When the time budget is used up
 (or everything is done, or a cell fails) the notebook saves, then disconnects the runtime so the GPU
 stops using compute units. Running it again later continues where it stopped.
@@ -153,8 +153,11 @@ the repo at `cache/pe_judge_cache.sqlite`.
 md("## 1. Settings")
 code("""
 DRIVE_DIR = "/content/drive/MyDrive/pramana-panel"
-MAX_MINUTES = 100          # GPU time budget for the model calls (setup adds about 10 minutes)
-PHASES = ["llama-pramana", "qwen-generic", "llama-generic", "qwen-pramana", "cross", "big", "expertise", "qwen-rep"]  # most important first
+MAX_MINUTES = 180          # time budget for the model calls; 240 on an A100 also covers "expertise"
+# Most important first. Done already (their replies are in the cache on Drive): llama-pramana, qwen-generic,
+# llama-generic, qwen-pramana, qwen-rep and most of cross. A phase with nothing left is skipped without
+# loading its model; add a finished phase back here only to re-check it.
+PHASES = ["cross", "llama-resample", "big", "expertise"]
 DISCONNECT_WHEN_DONE = True
 SYNC_MINUTES = 4
 import time
@@ -294,6 +297,11 @@ for phase, judge in plan:
     if time.time() > DEADLINE:
         print("time budget used up; stopping before", phase, judge)
         break
+    left = subprocess.run([sys.executable, "scripts/pe_paper/run_judges.py", "--judge", judge, "--phase", phase,
+                           "--count-missing"], capture_output=True, text=True, check=True).stdout.strip()
+    print(f"{phase} / {judge}: {left}", flush=True)
+    if left.startswith("MISSING 0 "):
+        continue
     if judge != current:
         serve(judge)
         current = judge
